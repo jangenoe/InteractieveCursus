@@ -7,16 +7,16 @@ import base64
 import io
 import nbformat as nbf
 from glob import glob
-from pptx import Presentation
-from pptx.util import Inches, Pt
-from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN, MSO_AUTO_SIZE
-from pptx.enum.dml import MSO_THEME_COLOR
-from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE, PP_PLACEHOLDER, MSO_SHAPE_TYPE
+from power_pptx import Presentation  # check if pptx can be replaced by power_pptx in this and the next 7 lines
+from power_pptx.util import Inches, Pt
+from power_pptx.dml.color import RGBColor
+from power_pptx.enum.text import PP_ALIGN, MSO_AUTO_SIZE
+from power_pptx.enum.dml import MSO_THEME_COLOR
+from power_pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE, PP_PLACEHOLDER, MSO_SHAPE_TYPE
 from PIL import UnidentifiedImageError
 from IPython.lib.latextools import latex_to_png
 import copy
-from pptx.shapes.autoshape import Shape
+from power_pptx.shapes.autoshape import Shape
 from bs4 import BeautifulSoup
 import re
 
@@ -342,10 +342,10 @@ for ipath in notebooks:
     idcounter=0
     prs = Presentation(slidetemplate)
     slide = prs.slides.add_slide(prs.slide_layouts[KUL_layout_title])
+    footer = ntbk.metadata.get('KULeuvenSlides', {}).get('title', '').replace('<BR>', '\n')
     if "title" in ntbk.metadata.get('KULeuvenSlides', {}):
         title_shape = slide.shapes.title
         title_shape.text = ntbk.metadata.KULeuvenSlides["title"].replace("<BR>","\n")
-        footer=ntbk.metadata.KULeuvenSlides["title"].replace("<BR>","\n")
         #title_shape.text_frame.fit_text()
         #title_shape.text_frame.paragraphs[0].font.size = Pt(44)
         #title_shape.text_frame.paragraphs[0].font.bold = True
@@ -583,51 +583,50 @@ for ipath in notebooks:
 
                                    
 
-# Loop through all slides except the first
-    for i, slide in enumerate(prs.slides):
-        if i == 0:
-            continue
-
-        # Loop through placeholders to find footer and slide number
-        footer_found = False
-        slide_number_found = False
-        
-        for shape in slide.placeholders:
-            try:
-                if shape.placeholder_format.idx == 10:  # Footer placeholder
-                    shape.text = footer
-                    footer_found = True
-                elif shape.placeholder_format.idx == 11:  # Slide number placeholder
-                    shape.text = f"{i + 1}"
-                    slide_number_found = True
-            except:
-                # Skip if placeholder doesn't support text or has other issues
-                continue
-        
-        # If standard placeholders weren't found, try alternative approaches
-        if not footer_found or not slide_number_found:
-            for shape in slide.shapes:
-                if hasattr(shape, 'text_frame') and shape.text_frame:
-                    # Check if this might be a footer or slide number area based on position
-                    # Footer typically at bottom, slide number typically at bottom right
-                    slide_height = prs.slide_height
-                    slide_width = prs.slide_width
-                    
-                    # If shape is in bottom 10% of slide
-                    if shape.top > slide_height * 0.9:
-                        if not footer_found and shape.left < slide_width * 0.5:  # Left side = footer
-                            try:
-                                shape.text = footer
-                                footer_found = True
-                            except:
-                                pass
-                        elif not slide_number_found and shape.left > slide_width * 0.7:  # Right side = slide number
-                            try:
-                                shape.text = f"{i + 1}"
-                                slide_number_found = True
-                            except:
-                                pass
-
     slide = prs.slides.add_slide(prs.slide_layouts[KUL_layout_statement])
     slide = prs.slides.add_slide(prs.slide_layouts[KUL_layout_end])
+
+    for slide in prs.slides:
+        for shape in list(slide.placeholders):
+            if (shape.placeholder_format.type in (PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT)
+                    and isinstance(shape, Shape) and not shape.text_frame.text.strip()):
+                shape.element.getparent().remove(shape.element)
+
+    slide_height = prs.slide_height
+    assert slide_height is not None
+    for number, slide in enumerate(prs.slides, start=1):
+        if number == 1:
+            continue
+
+        for placeholder in slide.slide_layout.placeholders:
+            placeholder_type = placeholder.placeholder_format.type
+            if placeholder_type not in (PP_PLACEHOLDER.FOOTER, PP_PLACEHOLDER.SLIDE_NUMBER):
+                continue
+            left, top, width, height = placeholder.left, placeholder.top, placeholder.width, placeholder.height
+            if left is None or top is None or width is None or height is None:
+                continue
+            if top < slide_height * 0.9:
+                continue
+
+            existing = next(
+                (shape for shape in slide.placeholders
+                 if shape.placeholder_format.idx == placeholder.placeholder_format.idx),
+                None,
+            )
+            occupied = any(
+                (existing is None or shape.element is not existing.element)
+                and shape.left < left + width
+                and shape.left + shape.width > left
+                and shape.top < top + height
+                and shape.top + shape.height > top
+                for shape in slide.shapes
+            )
+            if occupied:
+                continue
+            if existing is None:
+                slide.shapes.clone_placeholder(placeholder)
+                existing = slide.placeholders[placeholder.placeholder_format.idx]
+            if isinstance(existing, Shape):
+                existing.text = footer if placeholder_type == PP_PLACEHOLDER.FOOTER else str(number)
+
     prs.save(ipath[:-6]+".pptx")

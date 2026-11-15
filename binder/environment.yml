@@ -21,11 +21,13 @@ dependencies:
   - networkx
   - ipywidgets
   - adjusttext
-  - ngspice-lib
+  - nbformat
+  - shapely
   - pip:
-    - git+https://github.com/infinitymdm/PySpice.git
+    - git+https://github.com/jangenoe/PySpice.git
     - jupyterlab-myst
-    - schemdraw>=0.19
+    - schemdraw>=0.23
     - jupytercards>=3.0.0
     - wikitables
-    - python-pptx>=1.0.2
+    - python-pptx>=2.13.0  # after installing power-pptx and updating everything this can be removed
+    - power-pptx
