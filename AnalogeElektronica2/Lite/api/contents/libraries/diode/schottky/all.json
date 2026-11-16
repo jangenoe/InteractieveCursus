@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-10-14T20:45:52.459839Z",
+      "created": "2026-11-16T17:06:47.518105Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-10-14T20:39:28.284395Z",
+      "last_modified": "2026-11-16T17:00:29.400791Z",
       "mimetype": null,
       "name": "1N5822.lib",
       "path": "libraries/diode/schottky/1N5822.lib",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-10-14T20:45:52.459839Z",
+  "created": "2026-11-16T17:06:47.518105Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-10-14T20:45:52.459839Z",
+  "last_modified": "2026-11-16T17:06:47.518105Z",
   "mimetype": null,
   "name": "schottky",
   "path": "libraries/diode/schottky",

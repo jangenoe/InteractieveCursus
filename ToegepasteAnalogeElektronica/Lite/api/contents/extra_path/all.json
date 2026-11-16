@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-10-14T20:45:48.964878Z",
+      "created": "2026-11-16T17:06:44.069968Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-10-14T20:45:48.964878Z",
+      "last_modified": "2026-11-16T17:06:44.069968Z",
       "mimetype": null,
       "name": "video",
       "path": "extra_path/video",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-10-14T20:45:48.960464Z",
+  "created": "2026-11-16T17:06:44.066047Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-10-14T20:45:48.960464Z",
+  "last_modified": "2026-11-16T17:06:44.066047Z",
   "mimetype": null,
   "name": "extra_path",
   "path": "extra_path",
