@@ -473,9 +473,9 @@ for ipath in notebooks:
                                 maketitle(cell,slide) 
                                 slide.shapes[0].text="\n".join(lines[i:i+lines_per_chunk])
                                 for par in slide.shapes[0].text_frame.paragraphs:
-                                    par.line_spacing = Pt(24)
                                     par.font.color.rgb = RGBColor(255, 255, 255)
-                                slide.shapes[0].text_frame.fit_text(font_family="Courier",max_size=24, font_file=r".github/common/fonts/cour.ttf")
+                                # relative line spacing: a fixed Pt() spacing cannot shrink with the font, so fit_text (power-pptx>=2.15) fails
+                                slide.shapes[0].text_frame.fit_text(font_family="Courier",max_size=24, font_file=r".github/common/fonts/cour.ttf", line_spacing=1.0)
                                 running_height=body_top+slide.shapes[0].height+Inches(0.3)
                         elif "text" in output:
                             lines="".join(output["text"]).split('\n')
@@ -484,9 +484,8 @@ for ipath in notebooks:
                                 maketitle(cell,slide) 
                                 slide.shapes[0].text="\n".join(lines[i:i+lines_per_chunk])
                                 for par in slide.shapes[0].text_frame.paragraphs:
-                                    par.line_spacing = Pt(24)
                                     par.font.color.rgb = RGBColor(0,0,0)
-                                slide.shapes[0].text_frame.fit_text(font_family="Courier",max_size=24, font_file=r".github/common/fonts/cour.ttf") 
+                                slide.shapes[0].text_frame.fit_text(font_family="Courier",max_size=24, font_file=r".github/common/fonts/cour.ttf", line_spacing=1.0)
                                 running_height=body_top+slide.shapes[0].height+Inches(0.3)         
                         else:
                             print(f"  content_type error for cell number {index}")
