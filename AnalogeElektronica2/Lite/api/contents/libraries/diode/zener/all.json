@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-11-16T17:06:47.518810Z",
+      "created": "2026-11-28T23:10:57.783166Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-11-16T17:00:29.400791Z",
+      "last_modified": "2026-11-28T23:05:37.070663Z",
       "mimetype": null,
       "name": "1N5919B.lib",
       "path": "libraries/diode/zener/1N5919B.lib",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-11-16T17:06:47.518810Z",
+  "created": "2026-11-28T23:10:57.783166Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-11-16T17:06:47.518810Z",
+  "last_modified": "2026-11-28T23:10:57.783166Z",
   "mimetype": null,
   "name": "zener",
   "path": "libraries/diode/zener",

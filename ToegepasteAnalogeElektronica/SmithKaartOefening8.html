@@ -47,9 +47,9 @@
     <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
     <link rel="stylesheet" type="text/css" href="_static/spice_file.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
-    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
     <link rel="stylesheet" type="text/css" href="_static/code-caption-style.css?v=0ad27fa8" />
+    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
+    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -633,8 +633,8 @@
 </div>
 <section id="we-kijken-nu-welke-hoek-we-moeten-draaien-om-deze-cirkel-te-snijden">
 <h3>We kijken nu welke hoek we moeten draaien om deze cirkel te snijden.<a class="headerlink" href="#we-kijken-nu-welke-hoek-we-moeten-draaien-om-deze-cirkel-te-snijden" title="Link to this heading">#</a></h3>
-<p>Aangezien de opgave was om dit zo kort mogelijk bij de belasting te doen, kiezen we voor het eerste snijpunt.
-Op de kaart lezen we af dat dit na 46  graden is. We hebben dus een stukje van 5.1 mm nodig. In de tabel hieronder zien we dit in meer detail uitgewerkt. Hiervoor kijken we na wanneer de admittantie 1/(36 Ohm) bereikt. Dit is bij 27.77 mS.</p>
+<p>We kiezen voor het eerste snijpunt, zodat de aftakking zo kort mogelijk bij de belasting komt.
+Op de kaart lezen we af dat dit na 46  graden is. We hebben dus een stukje van 5.2 mm nodig. In de tabel hieronder zien we dit in meer detail uitgewerkt. Hiervoor kijken we na wanneer de admittantie 1/(36 Ohm) bereikt. Dit is bij 27.77 mS.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    admittantie (Siemens)     lengte baantje op PCB (cm)
@@ -647,7 +647,7 @@ Op de kaart lezen we af dat dit na 46  graden is. We hebben dus een stukje van 5
 </div>
 </div>
 <p>Het imaginair gedeelte van de y waarde die we op de kaart aflezen is y=1.94 j. We moeten dit dus compenseren door een imaginair deel van y=-1.94 j van de open transmissielijn.
-We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference internal" href="#smith82"><span class="std std-numref">Figuur 260</span></a>) en kijken waar deze de waarde van y=+1 j snijdt op de Smith kaart. De lengte van de boog die we hiervoor nodig hebben is 235 graden. Dit komt ook overeen met een lengte van 26.0 mm.</p>
+We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference internal" href="#smith82"><span class="std std-numref">Figuur 260</span></a>) en kijken waar deze de waarde van y=-1.94 j snijdt op de Smith kaart. De lengte van de boog die we hiervoor nodig hebben is 235 graden. Dit komt ook overeen met een lengte van 26.0 mm.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith82">
@@ -658,7 +658,7 @@ We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference int
 </figure>
 </div>
 </div>
-<p>We kunnen dit ook in tabelvorm uitwerken. Ook hier zoeken we een waarde van 15.625j mS Dit zie je dan hieronder weergegeven.</p>
+<p>We kunnen dit ook in tabelvorm uitwerken. Hier zoeken we een waarde van -54 mS Dit zie je dan hieronder weergegeven.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    admitantie (Siemens)     lengte coax (cm)
@@ -674,7 +674,7 @@ We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference int
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith8cir">
-<img alt="_images/45f2af2e52f5641dc570f72384d8a8d1c6e88c647684f1269106a8eb989b5d45.svg" src="_images/45f2af2e52f5641dc570f72384d8a8d1c6e88c647684f1269106a8eb989b5d45.svg" />
+<img alt="_images/192dcb61f95ee3a7caf725497484eb2658fbe36574ca733905963d20194c5450.svg" src="_images/192dcb61f95ee3a7caf725497484eb2658fbe36574ca733905963d20194c5450.svg" />
 <figcaption>
 <p><span class="caption-number">Figuur 261 </span><span class="caption-text">circuit van de aangepaste antenne.</span><a class="headerlink" href="#smith8cir" title="Link to this image">#</a></p>
 </figcaption>

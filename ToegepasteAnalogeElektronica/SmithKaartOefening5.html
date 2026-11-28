@@ -47,9 +47,9 @@
     <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
     <link rel="stylesheet" type="text/css" href="_static/spice_file.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
-    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
     <link rel="stylesheet" type="text/css" href="_static/code-caption-style.css?v=0ad27fa8" />
+    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
+    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -625,14 +625,14 @@
 </div>
 </div>
 <p>Als we van de aanpassing (groene dot) naar de belasting gaan (rode dot), draaien we in tegenwijzerzin over een afstand van <span class="math notranslate nohighlight">\(292^o\)</span>. Dit geeft een afstand van <span class="math notranslate nohighlight">\(\frac{292}{360}\frac{\lambda}{2}\)</span>=0.406 <span class="math notranslate nohighlight">\(\lambda\)</span> = 10.1cm.    (<span class="math notranslate nohighlight">\(\lambda\)</span>= 25 cm is gegeven)</p>
-<p>De nieuwe z = 1 + j 0.81. Daaruit volgt dat Z = 50 Ohm + j 40.5 Ohm (zie Tabel 1). Het complexe deel van deze impedantie kunnen we compenseren door een condensator met impedantie van ongeveer - j 57.5 Ohm  toe te voegen. Als we het helemaal juist willen hebben kunnen we in de array van zlijn juist gaan kijken waar het reële deel 50 Ohm wordt en wat we dan als complex deel over houden.</p>
+<p>De nieuwe z = 1 + j 0.81. Daaruit volgt dat Z = 50 Ohm + j 40.5 Ohm (zie Tabel 1). Het complexe deel van deze impedantie kunnen we compenseren door een condensator met impedantie van ongeveer - j 40.5 Ohm  toe te voegen. Als we het helemaal juist willen hebben kunnen we in de array van zlijn juist gaan kijken waar het reële deel 50 Ohm wordt en wat we dan als complex deel over houden.</p>
 <div class="math notranslate nohighlight">
 \[ \frac{1}{j \omega C}= - j 40.5 \Omega\]</div>
 <p>Als we vervolgens <span class="math notranslate nohighlight">\(\omega\)</span> invullen, wetende dat de frequentie f=600 MHz:</p>
 <div class="math notranslate nohighlight">
 \[ \omega= 2 \pi 600 10^6 Hz  \]</div>
 <div class="math notranslate nohighlight">
-\[ C= 6.54 pF  \]</div>
+\[ C= 6.56 pF  \]</div>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    impedantie (Ohm)     lengte coax (cm)
@@ -646,7 +646,7 @@
 </div>
 <p class=tabcaption> Overzicht van de bekomen impedantie als functie van de hoek op de Smith kaart. De laatste kolom geeft de nodige lengte van de coax<p>
 <p class="alert alert-success">
-De optimale condensatorwaarde in serie wordt dus  6.54 pF en de nodige lengte van de coax tussen de antenne en de aanpassing is 10.1 cm
+De optimale condensatorwaarde in serie wordt dus  6.56 pF en de nodige lengte van de coax tussen de antenne en de aanpassing is 10.1 cm
 </p><p>Het schema dat we nodig hebben om deze eerst oplossing te realiseren wordt dus:</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
@@ -696,7 +696,7 @@ De optimale condensatorwaarde in serie wordt dus  6.54 pF en de nodige lengte va
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith52cir">
-<img alt="_images/dabb0301be07d73f565bcf4068315eaff84b6eb35004d49e6be87a0aad745dfb.svg" src="_images/dabb0301be07d73f565bcf4068315eaff84b6eb35004d49e6be87a0aad745dfb.svg" />
+<img alt="_images/a3543362df278fbf0b0b19ed39bd67f86cf62cfb1b1ff9422456bf174e0babb1.svg" src="_images/a3543362df278fbf0b0b19ed39bd67f86cf62cfb1b1ff9422456bf174e0babb1.svg" />
 <figcaption>
 <p><span class="caption-number">Figuur 235 </span><span class="caption-text">circuit van de tweede oplossing.</span><a class="headerlink" href="#smith52cir" title="Link to this image">#</a></p>
 </figcaption>
@@ -704,7 +704,7 @@ De optimale condensatorwaarde in serie wordt dus  6.54 pF en de nodige lengte va
 </div>
 </div>
 <p class="alert alert-success">
-De optimale inductantiewaarde in serie wordt dus  15 nH en de nodige lengte van de coax tussen de antenne en de aanpassing is 2.1 cm
+De optimale inductantiewaarde in serie wordt dus  10.7 nH en de nodige lengte van de coax tussen de antenne en de aanpassing is 2.36 cm
 </p></section>
 <section id="oplossing-3-bijplaatsen-van-een-capaciteit-in-parallel">
 <h3>Oplossing 3: Bijplaatsen van een capaciteit in parallel<a class="headerlink" href="#oplossing-3-bijplaatsen-van-een-capaciteit-in-parallel" title="Link to this heading">#</a></h3>
@@ -803,7 +803,7 @@ De optimale inductantiewaarde in parallel wordt dus  16.4 nH  de nodige lengte v
 </section>
 <section id="oplossing-5-oplossing-3-waarbij-de-condensator-vervangen-is-door-een-open-transmissielijn">
 <h3>Oplossing 5: Oplossing 3 waarbij de condensator vervangen is door een open transmissielijn<a class="headerlink" href="#oplossing-5-oplossing-3-waarbij-de-condensator-vervangen-is-door-een-open-transmissielijn" title="Link to this heading">#</a></h3>
-<p>De y = 1 - j 0.85 compenseren we door +j 0.85 vertrekkende vanuit g=0.</p>
+<p>De y = 1 - j 0.81 compenseren we door +j 0.81 vertrekkende vanuit g=0.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith55">
@@ -855,7 +855,7 @@ Het stukje open coax dat we moeten voorzien ter vervanging van de condensator is
 </section>
 <section id="oplossing-6-oplossing-3-waarbij-de-condensator-vervangen-is-door-een-kortgesloten-transmissielijn">
 <h3>Oplossing 6: Oplossing 3 waarbij de condensator vervangen is door een kortgesloten transmissielijn<a class="headerlink" href="#oplossing-6-oplossing-3-waarbij-de-condensator-vervangen-is-door-een-kortgesloten-transmissielijn" title="Link to this heading">#</a></h3>
-<p>De y = 1 - j 0.85 compenseren we door +j 0.85 vertrekkende vanuit g=<span class="math notranslate nohighlight">\(\infty\)</span>.</p>
+<p>De y = 1 - j 0.81 compenseren we door +j 0.81 vertrekkende vanuit g=<span class="math notranslate nohighlight">\(\infty\)</span>.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith56">
@@ -905,7 +905,7 @@ Het stukje kortgesloten coax dat we moeten voorzien ter vervanging van de conden
 </section>
 <section id="oplossing-7-oplossing-4-waarbij-het-spoel-vervangen-is-door-een-open-transmissielijn">
 <h3>Oplossing 7: Oplossing 4 waarbij het spoel vervangen is door een open transmissielijn<a class="headerlink" href="#oplossing-7-oplossing-4-waarbij-het-spoel-vervangen-is-door-een-open-transmissielijn" title="Link to this heading">#</a></h3>
-<p>De y = 1 + j 0.85 compenseren we door -j 0.85 vertrekkende vanuit g=0.</p>
+<p>De y = 1 + j 0.81 compenseren we door -j 0.81 vertrekkende vanuit g=0.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith57">
@@ -956,11 +956,11 @@ Het stukje open coax dat we moeten voorzien ter vervanging van het spoel is dus:
 </section>
 <section id="oplossing-8-oplossing-4-waarbij-het-spoel-vervangen-is-door-een-kortgesloten-transmissielijn">
 <h3>Oplossing 8: Oplossing 4 waarbij het spoel vervangen is door een kortgesloten transmissielijn<a class="headerlink" href="#oplossing-8-oplossing-4-waarbij-het-spoel-vervangen-is-door-een-kortgesloten-transmissielijn" title="Link to this heading">#</a></h3>
-<p>De y = 1 + j 0.85 compenseren we door -j 0.85 vertrekkende vanuit g=<span class="math notranslate nohighlight">\(\infty\)</span>.</p>
+<p>De y = 1 + j 0.81 compenseren we door -j 0.81 vertrekkende vanuit g=<span class="math notranslate nohighlight">\(\infty\)</span>.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith58">
-<img alt="_images/1cf7fa45c5483fd2938e408deef48ed3c5f8e7f6f0fd7c06b48529a42a7a90df.png" src="_images/1cf7fa45c5483fd2938e408deef48ed3c5f8e7f6f0fd7c06b48529a42a7a90df.png" />
+<img alt="_images/9c786f8e6546e4f349d027a8a51950ff273bb0a7d18dde33bfa413ac5ac4d516.png" src="_images/9c786f8e6546e4f349d027a8a51950ff273bb0a7d18dde33bfa413ac5ac4d516.png" />
 <figcaption>
 <p><span class="caption-number">Figuur 247 </span><span class="caption-text">Smith kaart van de achtste oplossing.</span><a class="headerlink" href="#smith58" title="Link to this image">#</a></p>
 </figcaption>
@@ -970,11 +970,11 @@ Het stukje open coax dat we moeten voorzien ter vervanging van het spoel is dus:
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    admittantie (Siemens)     lengte coax (cm)
- 110    Y= 16.52+20.70j mS     lengte=3.82 cm
- 111    Y= 16.82+20.94j mS     lengte=3.85 cm
- 112    Y= 17.14+21.18j mS     lengte=3.89 cm
- 113    Y= 17.46+21.43j mS     lengte=3.92 cm
- 114    Y= 17.79+21.67j mS     lengte=3.96 cm
+ 110    Y= 19.44+15.94j mS     lengte=3.82 cm
+ 111    Y= 19.71+16.06j mS     lengte=3.85 cm
+ 112    Y= 19.99+16.18j mS     lengte=3.89 cm
+ 113    Y= 20.28+16.29j mS     lengte=3.92 cm
+ 114    Y= 20.57+16.40j mS     lengte=3.96 cm
 </pre></div>
 </div>
 </div>

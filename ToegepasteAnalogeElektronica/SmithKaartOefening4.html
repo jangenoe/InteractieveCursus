@@ -47,9 +47,9 @@
     <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
     <link rel="stylesheet" type="text/css" href="_static/spice_file.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
-    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
     <link rel="stylesheet" type="text/css" href="_static/code-caption-style.css?v=0ad27fa8" />
+    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
+    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -624,9 +624,9 @@
 </div>
 </div>
 <p>Als we van de aanpassing (groene )) naar de belasting gaan (rode )), draaien we in tegenwijzerzin over een afstand van <span class="math notranslate nohighlight">\(300^o\)</span>. Dit geeft een afstand van <span class="math notranslate nohighlight">\(\frac{300}{360}\frac{\lambda}{2}\)</span>=0.416 <span class="math notranslate nohighlight">\(\lambda\)</span> = 10.41cm.    (<span class="math notranslate nohighlight">\(\lambda\)</span>= 25 cm is gegeven)</p>
-<p>De nieuwe z = 1 + j 1.15. Daaruit volgt dat Z = 50 Ohm + j 57.5 Ohm (zie Table 1). Het complexe deel van deze impedantie kunnen we compenseren door een condensator met impedantie van ongeveer - j 57.5 Ohm  toe te voegen. Als we het helemaal juist willen hebben kunnen we in de array van de lijnimpedantie (zie Table 1) juist gaan kijken waar het reële deel 50 Ohm wordt en wat we dan als complex deel over houden.</p>
+<p>De nieuwe z = 1 + j 1.15. Daaruit volgt dat Z = 50 Ohm + j 57.7 Ohm (zie Table 1). Het complexe deel van deze impedantie kunnen we compenseren door een condensator met impedantie van ongeveer - j 57.7 Ohm  toe te voegen. Als we het helemaal juist willen hebben kunnen we in de array van de lijnimpedantie (zie Table 1) juist gaan kijken waar het reële deel 50 Ohm wordt en wat we dan als complex deel over houden.</p>
 <div class="math notranslate nohighlight">
-\[ \frac{1}{j \omega C}= - j 57.5 \Omega\]</div>
+\[ \frac{1}{j \omega C}= - j 57.7 \Omega\]</div>
 <p>Als we vervolgens <span class="math notranslate nohighlight">\(\omega\)</span> invullen, wetende dat de frequentie f=600 MHz:</p>
 <div class="math notranslate nohighlight">
 \[ \omega= 2 \pi \cdot  600\times 10^6 \]</div>
@@ -756,7 +756,7 @@ De optimale inductantiewaarde in serie wordt dus  15 nH en de nodige lengte van 
 </div>
 <p class=tabcaption> Overzicht van de bekomen admittantie als functie van de hoek op de Smith kaart. De laatste kolom geeft de nodige lengte van de coax</p><p class="alert alert-success">
 De optimale condensatorwaarde in parallel wordt dus  6.12 pF en  de nodige lengte van de coax tussen de antenne en de aanpassing is 8.3 cm 
-<\p><div class="math notranslate nohighlight">
+</p><div class="math notranslate nohighlight">
 \[ j \omega C= 0.023 j \]</div>
 <div class="math notranslate nohighlight">
 \[ C =\frac{0.023}{2 \pi \cdot 600 \times 10^6}=  6.12 pF \]</div>
@@ -801,7 +801,7 @@ De optimale condensatorwaarde in parallel wordt dus  6.12 pF en  de nodige lengt
 <div class="math notranslate nohighlight">
 \[ L =\frac{1}{0.023\cdot  2 \pi \cdot 600 \times 10^6}= 11.5 nH \]</div>
 <p class="alert alert-success">
-De optimale inductantiewaarde in parallel wordt dus  11.5 nH  de nodige lengte van de coax tussen de antenne en de aanpassing is 4.1 cm 
+De optimale inductantiewaarde in parallel wordt dus  11.5 nH  de nodige lengte van de coax tussen de antenne en de aanpassing is 4.2 cm 
 </p><p>Het schema dat we nodig hebben om deze vierde oplossing te realiseren wordt dus:</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">

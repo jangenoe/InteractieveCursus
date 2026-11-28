@@ -47,9 +47,9 @@
     <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
     <link rel="stylesheet" type="text/css" href="_static/spice_file.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
-    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
     <link rel="stylesheet" type="text/css" href="_static/code-caption-style.css?v=0ad27fa8" />
+    <link rel="stylesheet" type="text/css" href="_static/spice-lexer.css?v=422ceae6" />
+    <link rel="stylesheet" type="text/css" href="_static/custom-pygments.css?v=d7fe8a85" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -600,11 +600,18 @@
 <h2>Oplossing<a class="headerlink" href="#oplossing" title="Link to this heading">#</a></h2>
 <p>We plaatsen de waarde van <span class="math notranslate nohighlight">\(Z_L/Z_o\)</span> (dit is 0.79 + j 0.19) op de Smith kaart van de impedantie en we draaien tot we de cirkel waarbij het reële deel van admittantie 1 is tegenkomen. Dit ziet er uit als in <a class="reference internal" href="#smith61"><span class="std std-numref">Figuur 249</span></a>. Aangezien de cirkel met admittantie 1 niet aanwezig is op de Smith kaart van de impedantie, kunnen we beter het spiegelbeeld plotten op de Smith kaart van de admittantie. Dit zien we in <a class="reference internal" href="#smith62"><span class="std std-numref">Figuur 250</span></a></p>
 <div class="cell docutils container">
+<div class="cell_output docutils container">
+<figure class="align-default">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.78742+0.19194199999999997j)
+</pre></div>
+</div>
+</figure>
+</div>
 </div>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith61">
-<img alt="_images/990d989850b5031d054a6a9a65244cba778313527ff5dbe81457582af426479f.png" src="_images/990d989850b5031d054a6a9a65244cba778313527ff5dbe81457582af426479f.png" />
+<img alt="_images/76456695460dcc7c08dc1703a351555777dc11f417382648399c4c2b90f30a0b.png" src="_images/76456695460dcc7c08dc1703a351555777dc11f417382648399c4c2b90f30a0b.png" />
 <figcaption>
 <p><span class="caption-number">Figuur 249 </span><span class="caption-text">Smith kaart van de impedantie</span><a class="headerlink" href="#smith61" title="Link to this image">#</a></p>
 </figcaption>
@@ -614,7 +621,7 @@
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith62">
-<img alt="_images/96fd4240e04acec98ee6fb825fe966d98a36c5edeb6be9f1986619ffeb8db115.png" src="_images/96fd4240e04acec98ee6fb825fe966d98a36c5edeb6be9f1986619ffeb8db115.png" />
+<img alt="_images/1dcee8e57dc62bd28206de94f308be3991b7afcd7bc5b245443ab85146a48bf0.png" src="_images/1dcee8e57dc62bd28206de94f308be3991b7afcd7bc5b245443ab85146a48bf0.png" />
 <figcaption>
 <p><span class="caption-number">Figuur 250 </span><span class="caption-text">Smith kaart van de admittantie.</span><a class="headerlink" href="#smith62" title="Link to this image">#</a></p>
 </figcaption>
@@ -623,26 +630,33 @@
 </div>
 <p>We kijken nu welke hoek we moeten draaien om deze cirkel te snijden.
 Aangezien de opgave was om dit zo kort mogelijk bij de belasting te doen, kiezen we voor het eerste snijpunt.
-Op de kaart lezen we af dat dit al ongeveer 30 na graden is. Dat is 1/12 van de volledige omtrek van de cirkel Als een gevolg gaat de lengte van de transmissielijn 1/24 deel van de golflengte zijn. We hebben dus een stukje van 2.8 mm nodig. In de tabel hieronder zien we dit in meer detail uitgewerkt:</p>
+Op de kaart lezen we af dat dit na ongeveer 33 graden is. Dat is ongeveer 1/11 van de volledige omtrek van de cirkel. Als een gevolg gaat de lengte van de transmissielijn ongeveer 1/22 deel van de golflengte zijn. We hebben dus een stukje van 3.0 mm nodig. In de tabel hieronder zien we dit in meer detail uitgewerkt:</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    admittantie (Siemens)     lengte baantje op PCB (cm)
-  28    Y= 20.26-6.49j mS            lengte=0.26 cm
-  29    Y= 20.14-6.48j mS            lengte=0.27 cm
-  30    Y= 20.01-6.46j mS            lengte=0.28 cm
-  31    Y= 19.89-6.44j mS            lengte=0.29 cm
+  31    Y= 20.18-6.48j mS            lengte=0.29 cm
+  32    Y= 20.07-6.47j mS            lengte=0.30 cm
+  33    Y= 19.96-6.45j mS            lengte=0.31 cm
+  34    Y= 19.85-6.43j mS            lengte=0.32 cm
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
+<div class="cell_output docutils container">
+<figure class="align-default">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>-0.32299999999999995
+</pre></div>
 </div>
-<p>Het imaginair gedeelte van de y waarde die we op de kaart aflezen is y=-0.324 j. We moeten dit dus compenseren door een imaginair deel van y=+0.324 j van de open transmissielijn.
-We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference internal" href="#smith63"><span class="std std-numref">Figuur 251</span></a>) en kijken waar deze de waarde van y=+0.324 j snijdt op de Smith kaart. De lengte van de boog die we hiervoor nodig hebben is 33 graden. Dit komt overeen met een lengte van 3.1 mm.</p>
+</figure>
+</div>
+</div>
+<p>Het imaginair gedeelte van de y waarde die we op de kaart aflezen is y=-0.323 j. We moeten dit dus compenseren door een imaginair deel van y=+0.323 j van de open transmissielijn.
+We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference internal" href="#smith63"><span class="std std-numref">Figuur 251</span></a>) en kijken waar deze de waarde van y=+0.323 j snijdt op de Smith kaart. De lengte van de boog die we hiervoor nodig hebben is ongeveer 36 graden. Dit komt overeen met een lengte van 3.3 mm.</p>
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith63">
-<img alt="_images/1747238540ed414544cd9d14d312ac1e97a56e3d2294aeec4a24c1ba49fde798.png" src="_images/1747238540ed414544cd9d14d312ac1e97a56e3d2294aeec4a24c1ba49fde798.png" />
+<img alt="_images/195fff49430b89ac83a5056d183fa32cdb090a71554f6c4245a2a1fdddaa5678.png" src="_images/195fff49430b89ac83a5056d183fa32cdb090a71554f6c4245a2a1fdddaa5678.png" />
 <figcaption>
 <p><span class="caption-number">Figuur 251 </span><span class="caption-text">Smith kaart van de admittantie met ook de aangave van de open transmissielijn.</span><a class="headerlink" href="#smith63" title="Link to this image">#</a></p>
 </figcaption>
@@ -653,11 +667,11 @@ We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference int
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>hoek    admittantie (Siemens)     lengte coax (cm)
-  30       Y= +5.83j mS     lengte=0.28 cm
-  31       Y= +6.04j mS     lengte=0.29 cm
-  32       Y= +6.24j mS     lengte=0.30 cm
-  33       Y= +6.45j mS     lengte=0.31 cm
-  34       Y= +6.66j mS     lengte=0.32 cm
+  34       Y= +6.11j mS     lengte=0.32 cm
+  35       Y= +6.31j mS     lengte=0.33 cm
+  36       Y= +6.50j mS     lengte=0.34 cm
+  37       Y= +6.69j mS     lengte=0.34 cm
+  38       Y= +6.89j mS     lengte=0.35 cm
 </pre></div>
 </div>
 </div>
@@ -666,7 +680,7 @@ We starten dus de cirkelboog bij y=0 (zie oranje lijn in <a class="reference int
 <div class="cell docutils container">
 <div class="cell_output docutils container">
 <figure class="align-default" id="smith6cir">
-<img alt="_images/bb05581b34aa783d243737fa60903e5e7b2d06801437728508aef3fa7d80d465.svg" src="_images/bb05581b34aa783d243737fa60903e5e7b2d06801437728508aef3fa7d80d465.svg" />
+<img alt="_images/d561d07d81a3c4bc15880b224d59d90aa5bfcbeeae2d0eb738cc7eb1c09a2030.svg" src="_images/d561d07d81a3c4bc15880b224d59d90aa5bfcbeeae2d0eb738cc7eb1c09a2030.svg" />
 <figcaption>
 <p><span class="caption-number">Figuur 252 </span><span class="caption-text">circuit van de aangepaste antenne.</span><a class="headerlink" href="#smith6cir" title="Link to this image">#</a></p>
 </figcaption>
