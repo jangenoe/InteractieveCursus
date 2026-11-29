@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-11-28T23:10:57.783904Z",
+      "created": "2026-11-29T22:53:22.534935Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-11-28T23:05:37.070986Z",
+      "last_modified": "2026-11-29T22:48:05.067499Z",
       "mimetype": null,
       "name": "LMV981.cir",
       "path": "libraries/opamp/LMV981.cir",
@@ -16,11 +16,11 @@
     },
     {
       "content": null,
-      "created": "2026-11-28T23:10:57.783693Z",
+      "created": "2026-11-29T22:53:22.534721Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-11-28T23:05:37.070663Z",
+      "last_modified": "2026-11-29T22:48:05.067190Z",
       "mimetype": null,
       "name": "BasicOpamp.cir",
       "path": "libraries/opamp/BasicOpamp.cir",
@@ -29,11 +29,11 @@
       "writable": true
     }
   ],
-  "created": "2026-11-28T23:10:57.783904Z",
+  "created": "2026-11-29T22:53:22.534935Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-11-28T23:10:57.783904Z",
+  "last_modified": "2026-11-29T22:53:22.534935Z",
   "mimetype": null,
   "name": "opamp",
   "path": "libraries/opamp",

@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-11-28T23:11:10.438509Z",
+      "created": "2026-11-29T22:53:35.473826Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-11-28T23:05:37.070663Z",
+      "last_modified": "2026-11-29T22:48:05.067190Z",
       "mimetype": null,
       "name": "1N4148.lib",
       "path": "libraries/diode/switching/1N4148.lib",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-11-28T23:11:10.438509Z",
+  "created": "2026-11-29T22:53:35.473826Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-11-28T23:11:10.438509Z",
+  "last_modified": "2026-11-29T22:53:35.473826Z",
   "mimetype": null,
   "name": "switching",
   "path": "libraries/diode/switching",

@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-11-28T23:10:57.782416Z",
+      "created": "2026-11-29T22:53:22.533433Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-11-28T23:05:37.070663Z",
+      "last_modified": "2026-11-29T22:48:05.067190Z",
       "mimetype": null,
       "name": "BAV21.lib",
       "path": "libraries/diode/general-purpose/BAV21.lib",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-11-28T23:10:57.782416Z",
+  "created": "2026-11-29T22:53:22.533433Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-11-28T23:10:57.782416Z",
+  "last_modified": "2026-11-29T22:53:22.533433Z",
   "mimetype": null,
   "name": "general-purpose",
   "path": "libraries/diode/general-purpose",
