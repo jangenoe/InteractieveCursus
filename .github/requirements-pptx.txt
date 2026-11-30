@@ -2,5 +2,6 @@ jupyterlab
 matplotlib
 pillow
 nbformat
-python-pptx>=1.0.2
-power-pptx
+power-pptx>=2.13.0
+latex2mathml
+mathml2omml

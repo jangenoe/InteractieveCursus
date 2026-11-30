@@ -29,5 +29,7 @@ dependencies:
     - schemdraw>=0.23
     - jupytercards>=3.0.0
     - wikitables
-    - python-pptx>=2.13.0  # after installing power-pptx and updating everything this can be removed
-    - power-pptx
+    - power-pptx>=2.13.0
+    # used by .github/common/convert-to-pptx.py (LaTeX -> MathML -> PowerPoint equations)
+    - latex2mathml
+    - mathml2omml

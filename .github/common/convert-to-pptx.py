@@ -1,13 +1,25 @@
 """
 PowerPoint Converter for Jupyter Notebooks
 Converts Jupyter notebooks to PowerPoint presentations using KULeuven template
+
+LaTeX in markdown cells ($...$, $$...$$, \\begin{equation}...\\end{equation})
+is converted to native, editable PowerPoint equations (Office Math / OMML)
+via LaTeX -> MathML (latex2mathml) -> OMML (mathml2omml).
+
+Usage:
+    python .github/common/convert-to-pptx.py               # all course notebooks
+    python .github/common/convert-to-pptx.py nb1.ipynb ... # only these notebooks
 """
 
 import base64
 import io
+import sys
 import nbformat as nbf
 from glob import glob
-from power_pptx import Presentation  # check if pptx can be replaced by power_pptx in this and the next 7 lines
+from lxml import etree
+import latex2mathml.converter
+import mathml2omml
+from power_pptx import Presentation
 from power_pptx.util import Inches, Pt
 from power_pptx.dml.color import RGBColor
 from power_pptx.enum.text import PP_ALIGN, MSO_AUTO_SIZE
@@ -20,35 +32,18 @@ from power_pptx.shapes.autoshape import Shape
 from bs4 import BeautifulSoup
 import re
 
-"""
-import typing
-import mathml2omml
-import latex2mathml.converter
-from docx.oxml import parse_xml
+# Collect a list of all notebooks in the content folder (or the ones given on the command line)
+if len(sys.argv) > 1:
+    notebooks = sys.argv[1:]
+else:
+    notebooks = glob("ToegepasteAnalogeElektronica/*.ipynb", recursive=True)
+    notebooks+= glob("AnalogeElektronica2/*.ipynb", recursive=True)
+    notebooks+= glob("AnalogDesignTechniques/*.ipynb", recursive=True)
+    #notebooks+= glob("MicroEnNanoTechnologie/*.ipynb", recursive=True)
 
-Add equation to Paragraph element
-    p is een paragraph van docx, latex_string is de latex string tussen $ $
-    werkt dit ook voor pptx? ja, pptx.paragraphe
-    bron: https://github.com/keh9mark/math2docx/blob/main/main.py
-    Dan kan de rest misschien weg
-    p._p.append(_formula(latex_string))
-
-def _formula(latex_string: str) -> typing.Any:
-    mathml_output = latex2mathml.converter.convert(latex_string)
-    omml_output = mathml2omml.convert(mathml_output)
-    xml_output = (
-        f'<p xmlns:m="http://schemas.openxmlformats.org/officeDocument'
-        f'/2006/math">{omml_output}</p>'
-    )
-    return parse_xml(xml_output)[0]
-
-"""
-
-# Collect a list of all notebooks in the content folder
-notebooks = glob("ToegepasteAnalogeElektronica/*.ipynb", recursive=True)
-notebooks+= glob("AnalogeElektronica2/*.ipynb", recursive=True)
-notebooks+= glob("AnalogDesignTechniques/*.ipynb", recursive=True)
-#notebooks+= glob("MicroEnNanoTechnologie/*.ipynb", recursive=True)
+# Display equations in fragment cells: True = picture rendered by LaTeX (dvipng),
+# False = editable PowerPoint equation. If LaTeX fails, the equation is used anyway.
+DISPLAY_MATH_AS_PNG = True
 
 #slidetemplate="./.github/common/KULeuventemplate.pptx"
 #slidetemplate="./.github/common/KULeuven_600TEMPLATE.pptx"
@@ -102,23 +97,6 @@ def clone_shape(shape, left=body_left, top=body_top, width=body_width, height=bo
         new_shape = spTree.shapes[-1]  # in de bron was de eerste spTree de besteming-slide
     """
 
-def find_between( s, first, last ):
-    try:
-        start = s.index( first )
-        end = s.index( last, start+len(first) )+len(last)
-        return s[start:end]
-    except ValueError:
-        return ""
-
-def process_latex_in_text(text):
-    """Process text and convert LaTeX symbols between $ $ to Unicode."""
-    
-    def replace_latex_match(match):
-        latex_content = match.group(1)
-        return latex_to_unicode(latex_content)
-    
-    return re.sub(r'\$(.*?)\$', replace_latex_match, text)
-
 def maketitle(cell,slide):
     if "KULeuvenSlides" in cell.get('metadata', {}):
         if "slide_title" in cell.metadata.get('KULeuvenSlides', {}):
@@ -126,215 +104,370 @@ def maketitle(cell,slide):
             slide.shapes.title.text=st.replace("<BR>","\n")
             slide.shapes.title.text_frame.fit_text(font_family="Arial",max_size=32,bold=True, font_file=r".github/common/fonts/arialbd.ttf")         
 
+NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+NS_A14 = "http://schemas.microsoft.com/office/drawing/2010/main"
+NS_M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+NS_MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+
+LATEX_UNICODE_MAP = {
+    # Greek letters (lowercase)
+    r'\alpha': 'α', r'\beta': 'β', r'\gamma': 'γ', r'\delta': 'δ',
+    r'\epsilon': 'ε', r'\varepsilon': 'ε', r'\zeta': 'ζ', r'\eta': 'η',
+    r'\theta': 'θ', r'\vartheta': 'ϑ', r'\iota': 'ι', r'\kappa': 'κ',
+    r'\lambda': 'λ', r'\mu': 'μ', r'\nu': 'ν', r'\xi': 'ξ',
+    r'\pi': 'π', r'\varpi': 'ϖ', r'\rho': 'ρ', r'\varrho': 'ϱ',
+    r'\sigma': 'σ', r'\varsigma': 'ς', r'\tau': 'τ', r'\upsilon': 'υ',
+    r'\phi': 'φ', r'\varphi': 'φ', r'\chi': 'χ', r'\psi': 'ψ', r'\omega': 'ω',
+
+    # Greek letters (uppercase)
+    r'\Alpha': 'Α', r'\Beta': 'Β', r'\Gamma': 'Γ', r'\Delta': 'Δ',
+    r'\Epsilon': 'Ε', r'\Zeta': 'Ζ', r'\Eta': 'Η', r'\Theta': 'Θ',
+    r'\Iota': 'Ι', r'\Kappa': 'Κ', r'\Lambda': 'Λ', r'\Mu': 'Μ',
+    r'\Nu': 'Ν', r'\Xi': 'Ξ', r'\Pi': 'Π', r'\Rho': 'Ρ',
+    r'\Sigma': 'Σ', r'\Tau': 'Τ', r'\Upsilon': 'Υ', r'\Phi': 'Φ',
+    r'\Chi': 'Χ', r'\Psi': 'Ψ', r'\Omega': 'Ω',
+
+    # Mathematical operators
+    r'\pm': '±', r'\mp': '∓', r'\times': '×', r'\div': '÷',
+    r'\cdot': '·', r'\bullet': '•', r'\circ': '∘', r'\ast': '∗',
+    r'\star': '⋆', r'\dagger': '†', r'\ddagger': '‡', r'\cap': '∩',
+    r'\cup': '∪', r'\uplus': '⊎', r'\sqcap': '⊓', r'\sqcup': '⊔',
+    r'\vee': '∨', r'\wedge': '∧', r'\oplus': '⊕', r'\ominus': '⊖',
+    r'\otimes': '⊗', r'\oslash': '⊘', r'\odot': '⊙', r'\bigcirc': '◯',
+    r'\diamond': '⋄', r'\bigtriangleup': '△', r'\bigtriangledown': '▽',
+    r'\triangleleft': '◁', r'\triangleright': '▷', r'\lhd': '⊲', r'\rhd': '⊳',
+    r'\unlhd': '⊴', r'\unrhd': '⊵', r'\amalg': '⨿',
+
+    # Relations
+    r'\leq': '≤', r'\le': '≤', r'\geq': '≥', r'\ge': '≥', r'\equiv': '≡', r'\models': '⊨',
+    r'\prec': '≺', r'\succ': '≻', r'\sim': '∼', r'\perp': '⊥',
+    r'\preceq': '⪯', r'\succeq': '⪰', r'\simeq': '≃', r'\mid': '∣',
+    r'\ll': '≪', r'\gg': '≫', r'\asymp': '≍', r'\parallel': '∥',
+    r'\subset': '⊂', r'\supset': '⊃', r'\approx': '≈', r'\bowtie': '⋈',
+    r'\subseteq': '⊆', r'\supseteq': '⊇', r'\cong': '≅', r'\sqsubset': '⊏',
+    r'\sqsupset': '⊐', r'\neq': '≠', r'\ne': '≠', r'\smile': '⌣', r'\sqsubseteq': '⊑',
+    r'\sqsupseteq': '⊒', r'\doteq': '≐', r'\frown': '⌢', r'\in': '∈',
+    r'\ni': '∋', r'\propto': '∝', r'\vdash': '⊢', r'\dashv': '⊣',
+
+    # Arrows
+    r'\leftarrow': '←', r'\gets': '←', r'\rightarrow': '→', r'\to': '→',
+    r'\leftrightarrow': '↔', r'\uparrow': '↑', r'\downarrow': '↓',
+    r'\updownarrow': '↕', r'\Leftarrow': '⇐', r'\Rightarrow': '⇒',
+    r'\Leftrightarrow': '⇔', r'\Uparrow': '⇑', r'\Downarrow': '⇓',
+    r'\Updownarrow': '⇕', r'\mapsto': '↦', r'\longmapsto': '⟼',
+    r'\hookleftarrow': '↩', r'\hookrightarrow': '↪', r'\leftharpoonup': '↼',
+    r'\leftharpoondown': '↽', r'\rightharpoonup': '⇀', r'\rightharpoondown': '⇁',
+    r'\rightleftharpoons': '⇌', r'\leadsto': '⇝',
+
+    # Miscellaneous symbols
+    r'\infty': '∞', r'\aleph': 'ℵ', r'\hbar': 'ℏ', r'\imath': 'ı',
+    r'\jmath': 'ȷ', r'\ell': 'ℓ', r'\wp': '℘', r'\Re': 'ℜ', r'\Im': 'ℑ',
+    r'\mho': '℧', r'\prime': '′', r'\emptyset': '∅', r'\nabla': '∇',
+    r'\surd': '√', r'\partial': '∂', r'\top': '⊤', r'\bot': '⊥',
+    r'\vdots': '⋮', r'\ddots': '⋱', r'\cdots': '⋯', r'\ldots': '…', r'\dots': '…',
+    r'\heartsuit': '♡', r'\diamondsuit': '♢',
+    r'\clubsuit': '♣', r'\spadesuit': '♠', r'\neg': '¬', r'\flat': '♭',
+    r'\natural': '♮', r'\sharp': '♯', r'\angle': '∠', r'\degree': '°',
+
+    # Mathematical functions
+    r'\sin': 'sin', r'\cos': 'cos', r'\tan': 'tan', r'\cot': 'cot',
+    r'\sec': 'sec', r'\csc': 'csc', r'\arcsin': 'arcsin', r'\arccos': 'arccos',
+    r'\arctan': 'arctan', r'\sinh': 'sinh', r'\cosh': 'cosh', r'\tanh': 'tanh',
+    r'\coth': 'coth', r'\exp': 'exp', r'\log': 'log', r'\ln': 'ln',
+    r'\det': 'det', r'\gcd': 'gcd', r'\lcm': 'lcm', r'\lim': 'lim',
+    r'\liminf': 'lim inf', r'\limsup': 'lim sup', r'\max': 'max', r'\min': 'min',
+    r'\sup': 'sup', r'\inf': 'inf', r'\arg': 'arg', r'\ker': 'ker',
+    r'\dim': 'dim', r'\hom': 'hom', r'\deg': 'deg',
+
+    # Large operators
+    r'\sum': '∑', r'\prod': '∏', r'\coprod': '∐', r'\int': '∫',
+    r'\oint': '∮', r'\iint': '∬', r'\iiint': '∭', r'\iiiint': '⨌',
+    r'\idotsint': '∫⋯∫', r'\bigcup': '⋃', r'\bigcap': '⋂',
+    r'\biguplus': '⨄', r'\bigsqcup': '⨆', r'\bigvee': '⋁',
+    r'\bigwedge': '⋀', r'\bigodot': '⨀', r'\bigotimes': '⨂',
+    r'\bigoplus': '⨁',
+
+    # Delimiters and spacing
+    r'\langle': '⟨', r'\rangle': '⟩', r'\lceil': '⌈', r'\rceil': '⌉',
+    r'\lfloor': '⌊', r'\rfloor': '⌋', r'\left': '', r'\right': '',
+    r'\quad': '  ', r'\qquad': '    ', r'\displaystyle': '',
+}
+
+LATEX_UNICODE_FRACTIONS = {
+    r'\frac{1}{2}': '½', r'\frac{1}{3}': '⅓', r'\frac{2}{3}': '⅔',
+    r'\frac{1}{4}': '¼', r'\frac{3}{4}': '¾', r'\frac{1}{5}': '⅕',
+    r'\frac{2}{5}': '⅖', r'\frac{3}{5}': '⅗', r'\frac{4}{5}': '⅘',
+    r'\frac{1}{6}': '⅙', r'\frac{5}{6}': '⅚', r'\frac{1}{7}': '⅐',
+    r'\frac{1}{8}': '⅛', r'\frac{3}{8}': '⅜', r'\frac{5}{8}': '⅝',
+    r'\frac{7}{8}': '⅞', r'\frac{1}{9}': '⅑', r'\frac{1}{10}': '⅒',
+}
+
+UNICODE_SUPERSCRIPTS = dict(zip("0123456789+-=()ni", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ"))
+UNICODE_SUBSCRIPTS = dict(zip("0123456789+-=()aeoxhklmnpst", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜ"))
+
+DISPLAY_MATH_PATTERN = re.compile(
+    r'\$\$(?P<dollar>.+?)\$\$|\\begin\{(?P<env>equation\*?|align\*?|gather\*?)\}(?P<body>.+?)\\end\{(?P=env)\}',
+    re.DOTALL)
+
+
+def clean_latex(latex):
+    """Remove LaTeX commands that only matter for numbering or cross-references.
+
+    Parameters
+    ----------
+    latex : str
+        LaTeX math source without the surrounding ``$`` delimiters.
+
+    Returns
+    -------
+    str
+        The source without ``\\label{...}``, ``\\tag{...}``, ``\\nonumber`` and
+        ``\\notag``, with line breaks replaced by spaces and outer whitespace stripped.
+    """
+    latex = re.sub(r'\\(label|tag)\s*\{[^{}]*\}', '', latex)
+    latex = re.sub(r'\\(nonumber|notag)\b', '', latex)
+    return latex.replace('\n', ' ').strip()
+
+
+def latex_to_unicode(latex_text):
+    """Approximate LaTeX math with plain Unicode text.
+
+    Used where real equations are impossible (slide titles, which are fitted
+    with ``fit_text``) and as fallback text for viewers without Office Math.
+
+    Parameters
+    ----------
+    latex_text : str
+        LaTeX math source without the surrounding ``$`` delimiters.
+
+    Returns
+    -------
+    str
+        Unicode approximation: symbols are mapped to Unicode characters, simple
+        fractions become ``a/b`` and sub/superscripts become Unicode
+        sub/superscript characters when available (otherwise ``_x`` / ``^x``).
+    """
+    result = clean_latex(latex_text)
+    for latex_cmd, symbol in LATEX_UNICODE_FRACTIONS.items():
+        result = result.replace(latex_cmd, symbol)
+    result = re.sub(r'\\(?:mathrm|text|textrm|mathit|mathbf|boldsymbol|operatorname|mbox)\s*\{([^{}]*)\}', r'\1', result)
+    result = re.sub(r'\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}',
+                    lambda m: (m.group(1) if len(m.group(1)) == 1 else f'({m.group(1)})') + '/' +
+                              (m.group(2) if len(m.group(2)) == 1 else f'({m.group(2)})'), result)
+    result = re.sub(r'\\sqrt\s*\{([^{}]*)\}', r'√(\1)', result)
+    result = re.sub(r'\\[,;:! ]', ' ', result)
+    result = re.sub(r'\\[A-Za-z]+', lambda m: LATEX_UNICODE_MAP.get(m.group(0), m.group(0)), result)
+
+    def scripts(match):
+        table = UNICODE_SUPERSCRIPTS if match.group(1) == '^' else UNICODE_SUBSCRIPTS
+        content = match.group(2) if match.group(2) is not None else match.group(3)
+        if all(ch in table for ch in content):
+            return ''.join(table[ch] for ch in content)
+        return match.group(1) + content
+
+    result = re.sub(r'([_^])(?:\{([^{}]*)\}|(\\?\w))', scripts, result)
+    return result.replace('{', '').replace('}', '').replace('\\', '')
+
+
+def process_latex_in_text(text):
+    """Replace every ``$...$`` in a text by its Unicode approximation.
+
+    Parameters
+    ----------
+    text : str
+        Text that may contain inline LaTeX between ``$`` signs.
+
+    Returns
+    -------
+    str
+        The text with the math converted by :func:`latex_to_unicode`.
+    """
+    return re.sub(r'\$(.*?)\$', lambda match: latex_to_unicode(match.group(1)), text)
+
+
+def latex_to_omml_element(latex, display=False):
+    """Convert LaTeX math to an equation element for a PowerPoint paragraph.
+
+    The conversion chain is LaTeX -> MathML (latex2mathml) -> OMML (mathml2omml).
+    The OMML is wrapped the way PowerPoint stores equations in text
+    (``mc:AlternateContent`` with an ``a14:m`` choice and a plain-text
+    fallback), and each math run gets a Cambria Math ``a:rPr``.
+
+    Parameters
+    ----------
+    latex : str
+        LaTeX math source without the surrounding ``$``/``$$`` delimiters.
+    display : bool, optional
+        If True, create a centred display equation (``m:oMathPara``);
+        otherwise an inline equation (``m:oMath``). Default False.
+
+    Returns
+    -------
+    lxml.etree._Element
+        ``mc:AlternateContent`` element to be inserted in an ``a:p``.
+
+    Raises
+    ------
+    Exception
+        Any error of latex2mathml or mathml2omml for unsupported LaTeX.
+    """
+    source = clean_latex(latex)
+    mathml = latex2mathml.converter.convert(source, display="block" if display else "inline")
+    omml = mathml2omml.convert(mathml)
+    omath = etree.fromstring(f'<m:wrap xmlns:m="{NS_M}">{omml}</m:wrap>')[0]
+
+    for run in omath.iter(f'{{{NS_M}}}r'):
+        rpr = etree.Element(f'{{{NS_A}}}rPr', nsmap={'a': NS_A}, lang="nl-BE")
+        etree.SubElement(rpr, f'{{{NS_A}}}latin', typeface="Cambria Math")
+        m_rpr = run.find(f'{{{NS_M}}}rPr')
+        if m_rpr is not None:
+            m_rpr.addnext(rpr)
+        else:
+            run.insert(0, rpr)
+
+    alternate = etree.Element(f'{{{NS_MC}}}AlternateContent', nsmap={'mc': NS_MC})
+    choice = etree.SubElement(alternate, f'{{{NS_MC}}}Choice', nsmap={'a14': NS_A14}, Requires="a14")
+    a14_m = etree.SubElement(choice, f'{{{NS_A14}}}m')
+    if display:
+        omath_para = etree.SubElement(a14_m, f'{{{NS_M}}}oMathPara', nsmap={'m': NS_M})
+        para_pr = etree.SubElement(omath_para, f'{{{NS_M}}}oMathParaPr')
+        etree.SubElement(para_pr, f'{{{NS_M}}}jc').set(f'{{{NS_M}}}val', 'centerGroup')
+        omath_para.append(omath)
+    else:
+        a14_m.append(omath)
+
+    fallback = etree.SubElement(alternate, f'{{{NS_MC}}}Fallback')
+    fallback_run = etree.SubElement(fallback, f'{{{NS_A}}}r')
+    etree.SubElement(fallback_run, f'{{{NS_A}}}rPr', lang="nl-BE")
+    etree.SubElement(fallback_run, f'{{{NS_A}}}t').text = latex_to_unicode(source)
+    return alternate
+
+
+def contains_equation(shape):
+    """Tell whether a shape contains a native PowerPoint equation.
+
+    Parameters
+    ----------
+    shape : power_pptx.shapes.base.BaseShape
+        Shape to inspect.
+
+    Returns
+    -------
+    bool
+        True if the shape XML contains an ``a14:m`` equation element.
+    """
+    return next(shape.element.iter(f'{{{NS_A14}}}m'), None) is not None
+
+
+def add_math(paragraph, latex, display=False):
+    """Append an equation to a paragraph, falling back to Unicode text.
+
+    Parameters
+    ----------
+    paragraph : power_pptx.text.text._Paragraph
+        Paragraph to which the equation is appended.
+    latex : str
+        LaTeX math source without the surrounding ``$``/``$$`` delimiters.
+    display : bool, optional
+        If True, add a centred display equation. Default False.
+    """
+    try:
+        element = latex_to_omml_element(latex, display=display)
+    except Exception as e:
+        print(f"   latex2mathml/mathml2omml failed for '{latex[:60]}': {e}")
+        paragraph.add_run().text = latex_to_unicode(latex)
+        return
+    end_para_rpr = paragraph._p.find(f'{{{NS_A}}}endParaRPr')
+    if end_para_rpr is not None:
+        end_para_rpr.addprevious(element)
+    else:
+        paragraph._p.append(element)
+
+
 def parse_markdown_bullets(md_text):
-    lines = md_text.strip().split('\n')
+    """Split markdown text into (level, text) items for slide paragraphs.
+
+    Display equations (``$$...$$`` and equation-like environments, possibly
+    spanning several lines) are first collapsed into a single ``$$...$$``
+    item. Headings (``# ...``) become bold level-0 paragraphs.
+
+    Parameters
+    ----------
+    md_text : str
+        Markdown source of a cell.
+
+    Returns
+    -------
+    list[tuple[int, str]]
+        Paragraph items: level 0 for plain text, 1.. for bullet nesting levels.
+    """
+    def collapse(match):
+        body = match.group('dollar') if match.group('dollar') is not None else match.group('body')
+        return '\n$$' + clean_latex(body) + '$$\n'
+
+    md_text = DISPLAY_MATH_PATTERN.sub(collapse, md_text.strip())
+    md_text = re.sub(r'\n{3,}', '\n\n', md_text).strip()
     bullets = []
-    for line in lines:
-        stripped = line.lstrip()
-        if stripped.startswith(('-', '*', '+')):
-            level = (len(line) - len(stripped)) // 2  # 2 spaces per indent
-            bullets.append((level+1, stripped[1:].strip()))
+    for line in md_text.split('\n'):
+        bullet = re.match(r'^(\s*)[-*+]\s+(.*)$', line)
+        heading = re.match(r'^\s*#+\s+(.*)$', line)
+        if bullet:
+            level = len(bullet.group(1).expandtabs(4)) // 2  # 2 spaces per indent
+            bullets.append((level + 1, bullet.group(2).strip()))
+        elif heading:
+            bullets.append((0, f'**{heading.group(1).strip()}**'))
         else:
             bullets.append((0, line))
     return bullets
 
-def latex_to_unicode(latex_text):
-    """Convert common LaTeX symbols to Unicode equivalents."""
-    # Dictionary mapping LaTeX commands to Unicode symbols
-    latex_unicode_map = {
-        # Greek letters (lowercase)
-        r'\alpha': 'α', r'\beta': 'β', r'\gamma': 'γ', r'\delta': 'δ',
-        r'\epsilon': 'ε', r'\varepsilon': 'ε', r'\zeta': 'ζ', r'\eta': 'η',
-        r'\theta': 'θ', r'\vartheta': 'ϑ', r'\iota': 'ι', r'\kappa': 'κ',
-        r'\lambda': 'λ', r'\mu': 'μ', r'\nu': 'ν', r'\xi': 'ξ',
-        r'\pi': 'π', r'\varpi': 'ϖ', r'\rho': 'ρ', r'\varrho': 'ϱ',
-        r'\sigma': 'σ', r'\varsigma': 'ς', r'\tau': 'τ', r'\upsilon': 'υ',
-        r'\phi': 'φ', r'\varphi': 'φ', r'\chi': 'χ', r'\psi': 'ψ', r'\omega': 'ω',
-        
-        # Greek letters (uppercase)
-        r'\Alpha': 'Α', r'\Beta': 'Β', r'\Gamma': 'Γ', r'\Delta': 'Δ',
-        r'\Epsilon': 'Ε', r'\Zeta': 'Ζ', r'\Eta': 'Η', r'\Theta': 'Θ',
-        r'\Iota': 'Ι', r'\Kappa': 'Κ', r'\Lambda': 'Λ', r'\Mu': 'Μ',
-        r'\Nu': 'Ν', r'\Xi': 'Ξ', r'\Pi': 'Π', r'\Rho': 'Ρ',
-        r'\Sigma': 'Σ', r'\Tau': 'Τ', r'\Upsilon': 'Υ', r'\Phi': 'Φ',
-        r'\Chi': 'Χ', r'\Psi': 'Ψ', r'\Omega': 'Ω',
-        
-        # Mathematical operators
-        r'\pm': '±', r'\mp': '∓', r'\times': '×', r'\div': '÷',
-        r'\cdot': '·', r'\bullet': '•', r'\circ': '∘', r'\ast': '∗',
-        r'\star': '⋆', r'\dagger': '†', r'\ddagger': '‡', r'\cap': '∩',
-        r'\cup': '∪', r'\uplus': '⊎', r'\sqcap': '⊓', r'\sqcup': '⊔',
-        r'\vee': '∨', r'\wedge': '∧', r'\oplus': '⊕', r'\ominus': '⊖',
-        r'\otimes': '⊗', r'\oslash': '⊘', r'\odot': '⊙', r'\bigcirc': '◯',
-        r'\diamond': '⋄', r'\bigtriangleup': '△', r'\bigtriangledown': '▽',
-        r'\triangleleft': '◁', r'\triangleright': '▷', r'\lhd': '⊲', r'\rhd': '⊳',
-        r'\unlhd': '⊴', r'\unrhd': '⊵', r'\amalg': '⨿',
-        
-        # Relations
-        r'\leq': '≤', r'\geq': '≥', r'\equiv': '≡', r'\models': '⊨',
-        r'\prec': '≺', r'\succ': '≻', r'\sim': '∼', r'\perp': '⊥',
-        r'\preceq': '⪯', r'\succeq': '⪰', r'\simeq': '≃', r'\mid': '∣',
-        r'\ll': '≪', r'\gg': '≫', r'\asymp': '≍', r'\parallel': '∥',
-        r'\subset': '⊂', r'\supset': '⊃', r'\approx': '≈', r'\bowtie': '⋈',
-        r'\subseteq': '⊆', r'\supseteq': '⊇', r'\cong': '≅', r'\sqsubset': '⊏',
-        r'\sqsupset': '⊐', r'\neq': '≠', r'\smile': '⌣', r'\sqsubseteq': '⊑',
-        r'\sqsupseteq': '⊒', r'\doteq': '≐', r'\frown': '⌢', r'\in': '∈',
-        r'\ni': '∋', r'\propto': '∝', r'\vdash': '⊢', r'\dashv': '⊣',
-        
-        # Arrows
-        r'\leftarrow': '←', r'\gets': '←', r'\rightarrow': '→', r'\to': '→',
-        r'\leftrightarrow': '↔', r'\uparrow': '↑', r'\downarrow': '↓',
-        r'\updownarrow': '↕', r'\Leftarrow': '⇐', r'\Rightarrow': '⇒',
-        r'\Leftrightarrow': '⇔', r'\Uparrow': '⇑', r'\Downarrow': '⇓',
-        r'\Updownarrow': '⇕', r'\mapsto': '↦', r'\longmapsto': '⟼',
-        r'\hookleftarrow': '↩', r'\hookrightarrow': '↪', r'\leftharpoonup': '↼',
-        r'\leftharpoondown': '↽', r'\rightharpoonup': '⇀', r'\rightharpoondown': '⇁',
-        r'\rightleftharpoons': '⇌', r'\leadsto': '⇝',
-        
-        # Miscellaneous symbols
-        r'\infty': '∞', r'\aleph': 'ℵ', r'\hbar': 'ℏ', r'\imath': 'ı',
-        r'\jmath': 'ȷ', r'\ell': 'ℓ', r'\wp': '℘', r'\Re': 'ℜ', r'\Im': 'ℑ',
-        r'\mho': '℧', r'\prime': '′', r'\emptyset': '∅', r'\nabla': '∇',
-        r'\surd': '√', r'\partial': '∂', r'\top': '⊤', r'\bot': '⊥',
-        r'\vdots': '⋮', r'\ddots': '⋱', r'\heartsuit': '♡', r'\diamondsuit': '♢',
-        r'\clubsuit': '♣', r'\spadesuit': '♠', r'\neg': '¬', r'\flat': '♭',
-        r'\natural': '♮', r'\sharp': '♯',
-        
-        # Mathematical functions
-        r'\sin': 'sin', r'\cos': 'cos', r'\tan': 'tan', r'\cot': 'cot',
-        r'\sec': 'sec', r'\csc': 'csc', r'\arcsin': 'arcsin', r'\arccos': 'arccos',
-        r'\arctan': 'arctan', r'\sinh': 'sinh', r'\cosh': 'cosh', r'\tanh': 'tanh',
-        r'\coth': 'coth', r'\exp': 'exp', r'\log': 'log', r'\ln': 'ln',
-        r'\det': 'det', r'\gcd': 'gcd', r'\lcm': 'lcm', r'\lim': 'lim',
-        r'\liminf': 'lim inf', r'\limsup': 'lim sup', r'\max': 'max', r'\min': 'min',
-        r'\sup': 'sup', r'\inf': 'inf', r'\arg': 'arg', r'\ker': 'ker',
-        r'\dim': 'dim', r'\hom': 'hom', r'\deg': 'deg',
-        
-        # Large operators
-        r'\sum': '∑', r'\prod': '∏', r'\coprod': '∐', r'\int': '∫',
-        r'\oint': '∮', r'\iint': '∬', r'\iiint': '∭', r'\iiiint': '⨌',
-        r'\idotsint': '∫⋯∫', r'\bigcup': '⋃', r'\bigcap': '⋂',
-        r'\biguplus': '⨄', r'\bigsqcup': '⨆', r'\bigvee': '⋁',
-        r'\bigwedge': '⋀', r'\bigodot': '⨀', r'\bigotimes': '⨂',
-        r'\bigoplus': '⨁', r'\bigcirc': '◯',
-        
-        # Delimiters
-        r'\langle': '⟨', r'\rangle': '⟩', r'\lceil': '⌈', r'\rceil': '⌉',
-        r'\lfloor': '⌊', r'\rfloor': '⌋', r'\{': '{', r'\}': '}',
-                
-        # Common fractions
-        r'\frac{1}{2}': '½', r'\frac{1}{3}': '⅓', r'\frac{2}{3}': '⅔',
-        r'\frac{1}{4}': '¼', r'\frac{3}{4}': '¾', r'\frac{1}{5}': '⅕',
-        r'\frac{2}{5}': '⅖', r'\frac{3}{5}': '⅗', r'\frac{4}{5}': '⅘',
-        r'\frac{1}{6}': '⅙', r'\frac{5}{6}': '⅚', r'\frac{1}{7}': '⅐',
-        r'\frac{1}{8}': '⅛', r'\frac{3}{8}': '⅜', r'\frac{5}{8}': '⅝',
-        r'\frac{7}{8}': '⅞', r'\frac{1}{9}': '⅑', r'\frac{1}{10}': '⅒',
-    }
-    
-    result = latex_text
-    # Sort by length (longest first) to avoid partial replacements
-    for latex_cmd in sorted(latex_unicode_map.keys(), key=len, reverse=True):
-        result = result.replace(latex_cmd, latex_unicode_map[latex_cmd])
-    return result
 
 def add_parsed_bullet(paragraph, text):
-    
-    # Combine all patterns into one regex with named groups
-    combined_pattern = (
-        r"(?P<sub><sub>(.*?)</sub>)|"
-        r"(?P<sup><sup>(.*?)</sup>)|"
-        r"(?P<bold>\*\*(.*?)\*\*)|"
-        r"(?P<dollar>\$(.*?)\$)"
-    )
-    underscore_pattern = r"_{(.*?)}"
-    superscript_pattern = r"\^{(.*?)}"
-    last_end = 0
-    
-    for match in re.finditer(combined_pattern, text):
-        run = paragraph.add_run()
-        start, end = match.span()
-        # Add text before the tag (if any)
-        if start > last_end:
-            run.text = text[last_end:start]
-            run = paragraph.add_run()
-        # Determine which pattern matched
-        if match.group("sub"):
-            run.text = match.group(2)
-            run.font.size = Pt(18)
-            #run.font.subscript = True
-            run.font._element.set('baseline', '-25000')
-        elif match.group("sup"):
-            run.text =  match.group(4)
-            run.font.size = Pt(18)
-            #run.font.superscript = True
-            run.font._element.set('baseline', '45000')
-        elif match.group("bold"):
-            run.text = match.group(6)
-            run.font.bold = True
-        elif match.group("dollar"):
-            dollar_content = match.group(8)
-            # First apply LaTeX conversion
-            converted_content = latex_to_unicode(dollar_content)
-            
-            # Then search for underscore patterns in the converted content
-            underscore_last_end = 0
-            has_underscores = False
-            
-            for underscore_match in re.finditer(underscore_pattern, converted_content):
-                has_underscores = True
-                u_start, u_end = underscore_match.span()
-                
-                # Add text before the underscore pattern
-                if u_start > underscore_last_end:
-                    run.text += converted_content[underscore_last_end:u_start]
-                
-                # Add the underscore content with subscript formatting
-                sub_run = paragraph.add_run()
-                sub_run.text = underscore_match.group(1)
-                sub_run.font.size = Pt(18)
-                sub_run.font._element.set('baseline', '-25000')
-                
-                underscore_last_end = u_end
-            
-            # Add any remaining text after the last underscore
-            if has_underscores:
-                if underscore_last_end < len(converted_content):
-                    run.text += converted_content[underscore_last_end:]
-            else:
-                # No underscores found
-                # Then search for superscripts patterns in the converted content
-                superscripts_last_end = 0
-                has_superscripts = False
-                
-                for superscript_match in re.finditer(superscript_pattern, converted_content):
-                    has_superscripts = True
-                    s_start, s_end = superscript_match.span()
-                    
-                    # Add text before the underscore pattern
-                    if s_start > superscripts_last_end:
-                        run.text += converted_content[superscripts_last_end:s_start]
-                    
-                    # Add the underscore content with subscript formatting
-                    sub_run = paragraph.add_run()
-                    sub_run.text = superscript_match.group(1)
-                    sub_run.font.size = Pt(18)
-                    sub_run.font._element.set('baseline', '45000')
-                    
-                    superscripts_last_end = s_end
-                
-                # Add any remaining text after the last underscore
-                if has_superscripts:
-                    if superscripts_last_end < len(converted_content):
-                        run.text += converted_content[superscripts_last_end:]
-                else:
-                    # No superscripts found, just use the converted content
-                    run.text = converted_content
-        last_end = end
+    """Fill a paragraph with markdown text, including bold, HTML sub/sup and math.
 
-    # Add any remaining text after the last tag
-    if last_end < len(text):
+    Parameters
+    ----------
+    paragraph : power_pptx.text.text._Paragraph
+        Empty paragraph to fill.
+    text : str
+        One line of markdown. Supported markup: ``**bold**``,
+        ``<sub>..</sub>``, ``<sup>..</sup>``, inline math ``$...$`` and display
+        math ``$$...$$`` (both converted to native PowerPoint equations).
+    """
+    pattern = (
+        r"(?P<display>\$\$(?P<d>.+?)\$\$)|"
+        r"(?P<sub><sub>(?P<subt>.*?)</sub>)|"
+        r"(?P<sup><sup>(?P<supt>.*?)</sup>)|"
+        r"(?P<bold>\*\*(?P<b>.+?)\*\*)|"
+        r"(?P<math>(?<!\\)\$(?P<m>[^$]+?)(?<!\\)\$)"
+    )
+
+    def add_text(value, **font):
+        if not value:
+            return
         run = paragraph.add_run()
-        run.text = text[last_end:]
+        run.text = value.replace(r'\$', '$')
+        if font.get('bold'):
+            run.font.bold = True
+        if font.get('baseline'):
+            run.font.size = Pt(18)
+            run.font._element.set('baseline', font['baseline'])
+
+    last_end = 0
+    for match in re.finditer(pattern, text):
+        add_text(text[last_end:match.start()])
+        if match.group("display"):
+            add_math(paragraph, match.group("d"), display=text.strip() == match.group(0))
+        elif match.group("sub"):
+            add_text(match.group("subt"), baseline='-25000')
+        elif match.group("sup"):
+            add_text(match.group("supt"), baseline='45000')
+        elif match.group("bold"):
+            add_text(match.group("b"), bold=True)
+        elif match.group("math"):
+            add_math(paragraph, match.group("m"))
+        last_end = match.end()
+    add_text(text[last_end:])
+
 
 for ipath in notebooks:
     print("file om te zetten: ",ipath)
@@ -540,18 +673,22 @@ for ipath in notebooks:
                             if cell.metadata.KULeuvenSlides["eq_scale"]:
                                 scaling_factor=cell.metadata.KULeuvenSlides["eq_scale"]
                                 
-                    latexpng=find_between(md_text  , "$$", "$$" )
-                    latexpng2=find_between( md_text , r"\begin{equation}", r"\end{equation}" )
-                    if len(latexpng2)>0:
-                        latexpng=latexpng2
-                    if len(latexpng)>0:
-                        pictp = None
+                    display_equations = list(DISPLAY_MATH_PATTERN.finditer(md_text))
+                    other_text = DISPLAY_MATH_PATTERN.sub('', md_text).strip()
+                    pictp = None
+                    if DISPLAY_MATH_AS_PNG and len(display_equations) == 1 and not other_text:
+                        equation = display_equations[0]
+                        if equation.group('dollar') is not None:
+                            latexpng = '$$' + clean_latex(equation.group('dollar')) + '$$'
+                        else:
+                            latexpng = (r'\begin{' + equation.group('env') + '}' + clean_latex(equation.group('body'))
+                                        + r'\end{' + equation.group('env') + '}')
                         try:
                             pictp=slide.shapes.add_picture(io.BytesIO(latex_to_png(latexpng,backend="dvipng",scale=2*scaling_factor)), Inches(1),running_height) 
                         except UnidentifiedImageError:
-                            print("   latex error for cell number "+str(index))
+                            print("   latex error for cell number "+str(index)+", using an editable equation instead")
                         except Exception as e:
-                            print(f"   latex error for cell number {index}: {e}")    
+                            print(f"   latex error for cell number {index}: {e}, using an editable equation instead")
                         if pictp is not None:
                             if pictp.width>prs.slide_width:
                                 factorsc=(body_height*prs.slide_width)//pictp.width
@@ -561,7 +698,7 @@ for ipath in notebooks:
                             else:
                                 pictp.left=horizontal_shift+(prs.slide_width-pictp.width)//2
                             running_height+=pictp.height+Inches(0.3)
-                    else:
+                    if pictp is None:
                         body_shape = clone_shape(slide.shapes[0],  top=running_height, idcounter=idcounter)
                         idcounter+=1
                         tf = body_shape.text_frame
@@ -588,7 +725,8 @@ for ipath in notebooks:
     for slide in prs.slides:
         for shape in list(slide.placeholders):
             if (shape.placeholder_format.type in (PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT)
-                    and isinstance(shape, Shape) and not shape.text_frame.text.strip()):
+                    and isinstance(shape, Shape) and not shape.text_frame.text.strip()
+                    and not contains_equation(shape)):
                 shape.element.getparent().remove(shape.element)
 
     slide_height = prs.slide_height

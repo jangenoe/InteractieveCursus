@@ -3,10 +3,12 @@ import matplotlib.ticker as ticker
 from  matplotlib import patches
 import scipy.signal as signal
 import numpy as np
+import re
+from pathlib import Path
 from PySpice.Probe.Plot import plot
-from PySpice.Spice.Parser import SpiceParser
 from PySpice.Spice.Netlist import Circuit
 from PySpice.Unit import *
+import PySpice.Unit
 import schemdraw
 from schemdraw.elements import *
 from schemdraw import flow
@@ -14,7 +16,128 @@ import skrf as rf
 from ipywidgets import interact,FloatSlider
 from IPython import display
 import os
-os.environ['NGSPICE_LIBRARY_PATH'] = '/opt/homebrew/Cellar/libngspice/45.2/lib/libngspice.dylib'
+if os.path.exists('/opt/homebrew/lib/libngspice.dylib'):
+    # Homebrew symlink, independent of the installed libngspice version
+    os.environ['NGSPICE_LIBRARY_PATH'] = '/opt/homebrew/lib/libngspice.dylib'
+
+# PySpice >= 1.6 no longer exports the unit shortcuts (u_ns, u_ps, ...) via 'import *'
+globals().update({name: getattr(PySpice.Unit, name) for name in dir(PySpice.Unit) if name.startswith('u_')})
+
+try:
+    from PySpice.Spice.Parser import SpiceParser
+except ImportError:
+    # PySpice >= 1.6: the SpiceParser class is gone and its successor
+    # (SpiceFile + Builder) cannot yet translate these netlists.
+    from PySpice.Spice.Simulator import Simulator
+    from PySpice.Probe.WaveForm import WaveForm
+    from PySpice.Unit.Unit import UnitValue
+
+    from PySpice.Spice.Parser import ElementData
+
+    # The element table of the new parser is filled before the element classes
+    # exist (circular import), which breaks e.g. SpiceLibrary; rebuild it now.
+    if not ElementData.elements:
+        ElementData._init()
+
+    class SpiceParser:
+        """Drop-in replacement for the PySpice 1.5 ``SpiceParser``.
+
+        Instead of parsing the netlist in Python, the netlist text is passed
+        unchanged to ngspice as raw SPICE code. Elements can still be added to
+        the circuit afterwards, but the elements of the netlist file are not
+        accessible as Python objects.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Path of the SPICE netlist file (``.sp`` / ``.cir``), relative to the
+            current working directory or absolute.
+
+        Notes
+        -----
+        As in any SPICE deck, the first line of the file is the title line,
+        also when it does not start with ``*``; it becomes the circuit title.
+        """
+
+        def __init__(self, path):
+            self._path = Path(path)
+
+        def build_circuit(self):
+            """Return a circuit containing the netlist as raw SPICE code.
+
+            Returns
+            -------
+            PySpice.Spice.Netlist.Circuit
+                Circuit titled after the first line of the file, with the
+                remaining lines in ``circuit.raw_spice``.
+            """
+            title, _, body = self._path.read_text().partition('\n')
+            title = re.sub(r'^\s*(\*|\.title\b)\s*', '', title, flags=re.IGNORECASE).strip()
+            circuit = Circuit(title or self._path.stem)
+            circuit.raw_spice = body
+            return circuit
+
+    _simulator = None
+
+    def _circuit_simulator(self, **kwargs):
+        """Recreate the removed ``Circuit.simulator()`` method of PySpice 1.5.
+
+        Parameters
+        ----------
+        **kwargs
+            Simulation options passed on to ``Simulator.simulation``, e.g.
+            ``temperature`` [°C] and ``nominal_temperature`` [°C].
+
+        Returns
+        -------
+        PySpice.Spice.Simulation.Simulation
+            Simulation object providing ``operating_point``, ``ac``,
+            ``transient``, ... analyses.
+        """
+        global _simulator
+        if _simulator is None:
+            _simulator = Simulator.factory()
+        return _simulator.simulation(self, **kwargs)
+
+    Circuit.simulator = _circuit_simulator
+
+    def _waveform_array_ufunc_plain(self, ufunc, method, *inputs, **kwargs):
+        """Apply numpy ufuncs to waveforms as plain arrays in SI units.
+
+        The unit arithmetic of PySpice 1.6 waveforms is unreliable: it raises
+        ``NotImplementedError`` for e.g. ``np.isnan`` (used by matplotlib) and
+        ``np.angle``, and silently gives wrong results for e.g. ``np.divide``
+        with ``out=``/``where=`` (used by ``scipy.integrate.simpson``). The
+        notebooks only need numerical values, so units are dropped.
+
+        Parameters
+        ----------
+        ufunc : numpy.ufunc
+            The ufunc being applied.
+        method : str
+            Ufunc method name (``'__call__'``, ``'reduce'``, ...).
+        *inputs
+            Ufunc operands (waveforms, unit values, arrays or scalars).
+        **kwargs
+            Extra ufunc keyword arguments.
+
+        Returns
+        -------
+        numpy.ndarray or scalar
+            Result computed on the plain values [SI units].
+        """
+        def plain(x):
+            if isinstance(x, np.ndarray):
+                return x.view(np.ndarray)
+            if isinstance(x, UnitValue):
+                return float(x)
+            if isinstance(x, tuple):
+                return tuple(plain(y) for y in x)
+            return x
+        kwargs = {key: plain(value) for key, value in kwargs.items()}
+        return getattr(ufunc, method)(*[plain(x) for x in inputs], **kwargs)
+
+    WaveForm.__array_ufunc__ = _waveform_array_ufunc_plain
 
 def spicelisting(filename,firstline=0,lastline=10000):
     ff=""
