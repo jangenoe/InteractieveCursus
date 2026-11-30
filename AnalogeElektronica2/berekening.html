@@ -620,24 +620,24 @@
 </div>
 </div>
 <p>De uitgaande stroom van knoop <span class="math notranslate nohighlight">\(i\)</span> is:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-e25ddc00-b1ab-44ee-9972-8a66411ae274">
-<span class="eqno">(1)<a class="headerlink" href="#equation-e25ddc00-b1ab-44ee-9972-8a66411ae274" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond}
+<div class="amsmath math notranslate nohighlight" id="equation-aa718b4a-46e4-4f63-95ab-25c8cd9a868a">
+<span class="eqno">(1)<a class="headerlink" href="#equation-aa718b4a-46e4-4f63-95ab-25c8cd9a868a" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond}
 I_{ij}=g (V_i-V_j) =  g  V_i - g V_j,
 \end{equation}\]</div>
 <p>waarbij <span class="math notranslate nohighlight">\(g= \frac{1}{R}\)</span> de conductiviteit is van de weerstand <span class="math notranslate nohighlight">\(R\)</span>.</p>
 <p>Op eenzelfde manier kunnen we opschrijven dat de uitgaande stroom van knoop <span class="math notranslate nohighlight">\(j\)</span> is:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-250b709b-7d40-495e-9767-48b919535e18">
-<span class="eqno">(2)<a class="headerlink" href="#equation-250b709b-7d40-495e-9767-48b919535e18" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond2}
+<div class="amsmath math notranslate nohighlight" id="equation-26baf7d6-a44d-4606-a37b-a84910dd6b4a">
+<span class="eqno">(2)<a class="headerlink" href="#equation-26baf7d6-a44d-4606-a37b-a84910dd6b4a" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond2}
 I_{ji}=-I_{ij}=g (V_j-V_i) =  -g  V_i + g V_j
 \end{equation}\]</div>
 <p>De <a class="reference external" href="https://en.wikipedia.org/wiki/Kirchhoff%27s_circuit_laws">stroomwet</a> van <a class="reference external" href="https://en.wikipedia.org/wiki/Gustav_Kirchhoff">Kirchoff</a> geeft aan dat de som van alle stromen uitgaande van knoop <span class="math notranslate nohighlight">\(i\)</span> nul is.</p>
-<div class="amsmath math notranslate nohighlight" id="equation-1dc9a0d3-aff9-46b3-9947-9a96b66a2662">
-<span class="eqno">(3)<a class="headerlink" href="#equation-1dc9a0d3-aff9-46b3-9947-9a96b66a2662" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Kirchoff}
+<div class="amsmath math notranslate nohighlight" id="equation-f9cd2785-be5d-4ed2-bf99-b1ac9ddb0487">
+<span class="eqno">(3)<a class="headerlink" href="#equation-f9cd2785-be5d-4ed2-bf99-b1ac9ddb0487" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Kirchoff}
 \sum_{j \neq i}^n I_{ij}=0.
 \end{equation}\]</div>
 <p>Eenzelfde vergelijking kunnen we voor elke van de <span class="math notranslate nohighlight">\(n\)</span> knopen in het circuit opstellen. In matrix notatie wordt dat:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-76e031dd-8ac9-4bfd-b6f2-ffa9e33d3298">
-<span class="eqno">(4)<a class="headerlink" href="#equation-76e031dd-8ac9-4bfd-b6f2-ffa9e33d3298" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixR1}
+<div class="amsmath math notranslate nohighlight" id="equation-274048fd-28d9-4f37-ac7e-d33ff01e3b89">
+<span class="eqno">(4)<a class="headerlink" href="#equation-274048fd-28d9-4f37-ac7e-d33ff01e3b89" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixR1}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
 \dots &amp; g  &amp; \dots &amp; -g &amp; \dots \\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
@@ -647,13 +647,13 @@ I_{ji}=-I_{ij}=g (V_j-V_i) =  -g  V_i + g V_j
 \end{bmatrix} =\begin{bmatrix} \vdots \\  0 \\ \vdots \\ 0  \\ \vdots \end{bmatrix}
 \end{equation}\]</div>
 <p>Als alternatief voor deze stempel van de weerstand op basis van de conductiviteit <span class="math notranslate nohighlight">\(g\)</span> kunnen we overwegen om een bijkomende onbekende <span class="math notranslate nohighlight">\(I_{ij}\)</span> en een bijkomende vergelijking in te voegen</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8d35d3de-ca0e-4725-b77d-45dd6290ba5c">
-<span class="eqno">(5)<a class="headerlink" href="#equation-8d35d3de-ca0e-4725-b77d-45dd6290ba5c" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond3}
+<div class="amsmath math notranslate nohighlight" id="equation-221d8005-6758-4f26-ac52-55119fe206a8">
+<span class="eqno">(5)<a class="headerlink" href="#equation-221d8005-6758-4f26-ac52-55119fe206a8" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cond3}
 V_i-V_j - R I_{ij} = 0.
 \end{equation}\]</div>
 <p>Op de vergelijkingen van knoop i en j voegen we dan telkens ook <span class="math notranslate nohighlight">\(I_{ij}\)</span> of <span class="math notranslate nohighlight">\(-I_{ij}\)</span> toe. De MNA matrix wordt dan:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-92e6ef9f-cfc8-4332-959f-2e5d2f970e96">
-<span class="eqno">(6)<a class="headerlink" href="#equation-92e6ef9f-cfc8-4332-959f-2e5d2f970e96" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixR2}
+<div class="amsmath math notranslate nohighlight" id="equation-3ac98e29-0eb1-4e41-9601-fa34f0bbfb8d">
+<span class="eqno">(6)<a class="headerlink" href="#equation-3ac98e29-0eb1-4e41-9601-fa34f0bbfb8d" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixR2}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots \\
 \dots &amp;  &amp; \dots &amp;   &amp; \dots &amp; 1 &amp; \dots \\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots \\
@@ -679,13 +679,13 @@ V_i-V_j - R I_{ij} = 0.
 </div>
 </div>
 <p>Wanneer er in een circuit een condensator staat tussen knoop <span class="math notranslate nohighlight">\(i\)</span> en knoop <span class="math notranslate nohighlight">\(j\)</span>, is de stroom die van knoop <span class="math notranslate nohighlight">\(i\)</span> naar knoop <span class="math notranslate nohighlight">\(j\)</span> loopt</p>
-<div class="amsmath math notranslate nohighlight" id="equation-2d0c0bc2-8c42-48ed-b104-6077d784da8f">
-<span class="eqno">(7)<a class="headerlink" href="#equation-2d0c0bc2-8c42-48ed-b104-6077d784da8f" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:ccc}
+<div class="amsmath math notranslate nohighlight" id="equation-e0398552-d8b5-4c7a-b66b-2fc33c071d16">
+<span class="eqno">(7)<a class="headerlink" href="#equation-e0398552-d8b5-4c7a-b66b-2fc33c071d16" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:ccc}
 j\omega C (V_i-V_j) =  j\omega C  V_i - j\omega C V_j,
 \end{equation}\]</div>
 <p>en de stroom van knoop <span class="math notranslate nohighlight">\(j\)</span> naar knoop <span class="math notranslate nohighlight">\(i\)</span> loopt in de omgekeerde richting. In matrix notatie wordt dat:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-bfe8d11b-2267-413f-833b-17e9e736e2f6">
-<span class="eqno">(8)<a class="headerlink" href="#equation-bfe8d11b-2267-413f-833b-17e9e736e2f6" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixC}
+<div class="amsmath math notranslate nohighlight" id="equation-f1f45b3a-1203-4270-9f17-14a6e0c63bd3">
+<span class="eqno">(8)<a class="headerlink" href="#equation-f1f45b3a-1203-4270-9f17-14a6e0c63bd3" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixC}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
 \dots &amp; j\omega C  &amp; \dots &amp; -j\omega C &amp; \dots\\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
@@ -705,13 +705,13 @@ j\omega C (V_i-V_j) =  j\omega C  V_i - j\omega C V_j,
 </div>
 </div>
 <p>Wanneer er in een circuit een condensator staat tussen knoop <span class="math notranslate nohighlight">\(i\)</span> en knoop <span class="math notranslate nohighlight">\(j\)</span>, is de stroom die van knoop <span class="math notranslate nohighlight">\(i\)</span> naar knoop <span class="math notranslate nohighlight">\(j\)</span> loopt</p>
-<div class="amsmath math notranslate nohighlight" id="equation-567a7ecc-8873-4bbd-8135-8ad5a356a3cf">
-<span class="eqno">(9)<a class="headerlink" href="#equation-567a7ecc-8873-4bbd-8135-8ad5a356a3cf" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cL}
+<div class="amsmath math notranslate nohighlight" id="equation-b642b81d-9e59-44fe-a20c-7e8ed56140dc">
+<span class="eqno">(9)<a class="headerlink" href="#equation-b642b81d-9e59-44fe-a20c-7e8ed56140dc" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:cL}
 \frac{1}{j\omega L} (V_i-V_j) =  \frac{1}{j\omega L}  V_i - \frac{1}{j\omega L} V_j,
 \end{equation}\]</div>
 <p>en de stroom van knoop <span class="math notranslate nohighlight">\(j\)</span> naar knoop <span class="math notranslate nohighlight">\(i\)</span> loopt in de omgekeerde richting. In matrix notatie wordt dat:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-9fbef1e1-171c-4b7f-a2c5-9477db9d6e10">
-<span class="eqno">(10)<a class="headerlink" href="#equation-9fbef1e1-171c-4b7f-a2c5-9477db9d6e10" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Matrixspoel}
+<div class="amsmath math notranslate nohighlight" id="equation-79dab59b-82f3-4ead-a202-2df1db3eae38">
+<span class="eqno">(10)<a class="headerlink" href="#equation-79dab59b-82f3-4ead-a202-2df1db3eae38" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Matrixspoel}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\ 
 \dots &amp; \frac{1}{j\omega L}  &amp; \dots &amp; -\frac{1}{j\omega L} &amp; \dots\\ 
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\ 
@@ -724,13 +724,13 @@ j\omega C (V_i-V_j) =  j\omega C  V_i - j\omega C V_j,
 <section id="de-stempel-van-een-transconductantie-in-een-mna-matrix">
 <h3>De stempel van een transconductantie in een MNA matrix<a class="headerlink" href="#de-stempel-van-een-transconductantie-in-een-mna-matrix" title="Link to this heading">#</a></h3>
 <p>Bij een transconductantie wordt de waarde van de stroom van de knoop <span class="math notranslate nohighlight">\(k\)</span> naar de knoop <span class="math notranslate nohighlight">\(l\)</span> bepaalt door de spanning tussen de knoop <span class="math notranslate nohighlight">\(i\)</span> en de knoop <span class="math notranslate nohighlight">\(j\)</span>, aan de hand van de vergelijking</p>
-<div class="amsmath math notranslate nohighlight" id="equation-0a9a80cc-2faf-44a3-8c21-232ca2876a4f">
-<span class="eqno">(11)<a class="headerlink" href="#equation-0a9a80cc-2faf-44a3-8c21-232ca2876a4f" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:gm}
+<div class="amsmath math notranslate nohighlight" id="equation-b69e997a-efce-4e87-b0d6-a32c9bc5aa64">
+<span class="eqno">(11)<a class="headerlink" href="#equation-b69e997a-efce-4e87-b0d6-a32c9bc5aa64" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:gm}
 I_{kl}= g_m (V_i-V_j) ,
 \end{equation}\]</div>
 <p>waarbij <span class="math notranslate nohighlight">\(g_m\)</span> de waarde van de transconductantie is. In matrix notatie wordt dat:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-3df70b55-39ee-451c-b386-1764808e2b4f">
-<span class="eqno">(12)<a class="headerlink" href="#equation-3df70b55-39ee-451c-b386-1764808e2b4f" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Matrixgm}
+<div class="amsmath math notranslate nohighlight" id="equation-10e4d43e-122b-4ec0-998d-75e08baa3506">
+<span class="eqno">(12)<a class="headerlink" href="#equation-10e4d43e-122b-4ec0-998d-75e08baa3506" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Matrixgm}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots &amp;   &amp; \vdots \\
 \dots &amp;  &amp; \dots &amp;   &amp; \dots &amp;  &amp; \dots &amp;   &amp; \dots\\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots &amp;   &amp; \vdots\\
@@ -745,13 +745,13 @@ I_{kl}= g_m (V_i-V_j) ,
 \end{equation}\]</div>
 <p>We merken hierin op dat deze matrix nu niet langer symmetrisch is.</p>
 <p>In het geval van een MOS transistor zullen we de transcondutantie gebruiken om de <span class="math notranslate nohighlight">\(I_{DS}\)</span> in de simulator in te brengen. In dit geval is de knoop <span class="math notranslate nohighlight">\(j\)</span> en <span class="math notranslate nohighlight">\(l\)</span> dezelfde knoop en komen we tot de vergelijking</p>
-<div class="amsmath math notranslate nohighlight" id="equation-513b17f4-05ff-4364-b3e3-1e5930c11e05">
-<span class="eqno">(13)<a class="headerlink" href="#equation-513b17f4-05ff-4364-b3e3-1e5930c11e05" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:gm2}
+<div class="amsmath math notranslate nohighlight" id="equation-d7331700-7f8d-495e-be15-f3ab8d271418">
+<span class="eqno">(13)<a class="headerlink" href="#equation-d7331700-7f8d-495e-be15-f3ab8d271418" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:gm2}
 I_{DS}= g_m (V_G-V_S) .
 \end{equation}\]</div>
 <p>In matrix notatie wordt dat:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-1c18ffe3-bf86-47d2-a6b3-1601bbba013c">
-<span class="eqno">(14)<a class="headerlink" href="#equation-1c18ffe3-bf86-47d2-a6b3-1601bbba013c" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixMOS}
+<div class="amsmath math notranslate nohighlight" id="equation-e4959790-876b-407b-868a-bed9b052a910">
+<span class="eqno">(14)<a class="headerlink" href="#equation-e4959790-876b-407b-868a-bed9b052a910" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:MatrixMOS}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots \\
 \dots &amp;  &amp; \dots &amp;   &amp; \dots &amp;  &amp; \dots \\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots &amp; &amp; \vdots \\
@@ -778,18 +778,18 @@ I_{DS}= g_m (V_G-V_S) .
 </div>
 </div>
 <p>Voor de berekening aan de hand van een MNA matrix is het handig om dit Thevenin schema om te werken naar zijn <a class="reference external" href="https://en.wikipedia.org/wiki/Norton%27s_theorem">Norton equivalent</a> zoals aangegeven aan de rechterkant van <a class="reference internal" href="#spanning1"><span class="std std-numref">Figuur 20</span></a>. Hierbij is berekenen we de kortsluitstroom <span class="math notranslate nohighlight">\(I_{sc}\)</span> in functie van de open klemmen spanning <span class="math notranslate nohighlight">\(V_{oc}\)</span> en de outputweerstand <span class="math notranslate nohighlight">\(R_o\)</span> van de bron als</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8e474ed1-0c73-45a2-9e45-ba65529d44d6">
-<span class="eqno">(15)<a class="headerlink" href="#equation-8e474ed1-0c73-45a2-9e45-ba65529d44d6" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-bfd0672b-8515-4a34-a998-743725ce74fd">
+<span class="eqno">(15)<a class="headerlink" href="#equation-bfd0672b-8515-4a34-a998-743725ce74fd" title="Permalink to this equation">#</a></span>\[\begin{equation}
 I_{sc}=\frac{V_{oc}}{R_o}.
 \end{equation}\]</div>
 <p>In de MNA matrix brengen we de uitgangsconductiviteit <span class="math notranslate nohighlight">\(g_o\)</span> in als</p>
-<div class="amsmath math notranslate nohighlight" id="equation-d76fd8a9-c174-4945-b9e4-0a5d670784ba">
-<span class="eqno">(16)<a class="headerlink" href="#equation-d76fd8a9-c174-4945-b9e4-0a5d670784ba" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-b2e18604-f26a-477e-9812-532bbbf6b3fb">
+<span class="eqno">(16)<a class="headerlink" href="#equation-b2e18604-f26a-477e-9812-532bbbf6b3fb" title="Permalink to this equation">#</a></span>\[\begin{equation}
 g_o=\frac{1}{R_o}.
 \end{equation}\]</div>
 <p>Het  <a class="reference external" href="https://en.wikipedia.org/wiki/Norton%27s_theorem">Norton equivalent</a> kunnen we inbrengen in een MNA matrix zonder dat een bijkomende vergelijking nodig is. Dit wordt dan</p>
-<div class="amsmath math notranslate nohighlight" id="equation-b7f50d17-f8d8-448f-ba82-b2548b3a3f77">
-<span class="eqno">(17)<a class="headerlink" href="#equation-b7f50d17-f8d8-448f-ba82-b2548b3a3f77" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Norton}
+<div class="amsmath math notranslate nohighlight" id="equation-6794a7fe-8a93-44bc-b8ae-be5acf943b94">
+<span class="eqno">(17)<a class="headerlink" href="#equation-6794a7fe-8a93-44bc-b8ae-be5acf943b94" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:Norton}
 \begin{bmatrix}\vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
 \dots &amp; g  &amp; \dots &amp; -g &amp; \dots \\
 \vdots &amp;  &amp; \vdots &amp;   &amp; \vdots \\
@@ -812,13 +812,13 @@ g_o=\frac{1}{R_o}.
 </div>
 </div>
 <p>In het geval van een ideale spanningsbron of een bijna ideale spanningsbron wordt de outputweerstand <span class="math notranslate nohighlight">\(R_o=0\)</span> ofwel zeer klein. Als een gevolg hiervan wordt de uitgangsconductiviteit <span class="math notranslate nohighlight">\(g_o=\infty\)</span> of zeer groot. De oplossing van de MNA matrix is als gevolg hiervan onbepaald of numeriek erg onstabiel. We kunnen dit voorkomen door een bijkomende onbekenden <span class="math notranslate nohighlight">\(I_{sc}\)</span> en een bijkomende vergelijking in te voeren.</p>
-<div class="amsmath math notranslate nohighlight" id="equation-6d1f0429-0038-45c6-aba0-bca468241c27">
-<span class="eqno">(18)<a class="headerlink" href="#equation-6d1f0429-0038-45c6-aba0-bca468241c27" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-2cc0b2e1-0fe8-4e4b-9448-fad718417caf">
+<span class="eqno">(18)<a class="headerlink" href="#equation-2cc0b2e1-0fe8-4e4b-9448-fad718417caf" title="Permalink to this equation">#</a></span>\[\begin{equation}
 V_i-V_j=V_{oc}.
 \end{equation}\]</div>
 <p>De nieuwe MNA matrix wordt dan</p>
-<div class="amsmath math notranslate nohighlight" id="equation-02e0cd27-57f9-4c45-b261-2bd6e904202c">
-<span class="eqno">(19)<a class="headerlink" href="#equation-02e0cd27-57f9-4c45-b261-2bd6e904202c" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:bron}
+<div class="amsmath math notranslate nohighlight" id="equation-330d4665-feae-49cf-aba9-af84ddb7756a">
+<span class="eqno">(19)<a class="headerlink" href="#equation-330d4665-feae-49cf-aba9-af84ddb7756a" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{eq:bron}
 \begin{bmatrix}\vdots &amp; &amp; &amp;  &amp; &amp; \vdots &amp; &amp; &amp; \vdots \\
 \dots &amp; &amp; &amp;  &amp; &amp; \dots &amp; 1 &amp; &amp; \dots \\
 \dots &amp; &amp; &amp;  &amp; &amp; \dots &amp; -1 &amp; &amp; \dots \\
@@ -845,8 +845,8 @@ V_i-V_j=V_{oc}.
 </div>
 </div>
 <p>De vergelijkingen die deze transformator beschrijven zijn dan:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-1144e450-2047-4015-818c-dd6c36da5c32">
-<span class="eqno">(20)<a class="headerlink" href="#equation-1144e450-2047-4015-818c-dd6c36da5c32" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{TransformEq}
+<div class="amsmath math notranslate nohighlight" id="equation-40718673-2bef-479b-99e1-65c045fd5c8f">
+<span class="eqno">(20)<a class="headerlink" href="#equation-40718673-2bef-479b-99e1-65c045fd5c8f" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{TransformEq}
 \begin{aligned}
 V_i-V_j - j \omega L_{ij} I_1 - j \omega M I_2 = 0 \\
 V_k-V_l - j \omega M I_1 - j \omega L_{kl} I_2 = 0 \\
@@ -855,8 +855,8 @@ V_k-V_l - j \omega M I_1 - j \omega L_{kl} I_2 = 0 \\
 <p>De 2 vergelijkingen <a class="reference internal" href="#TransformEq"><code class="xref myst docutils literal notranslate"><span class="pre">TransformEq</span></code></a> beschrijven de 2 bijkomende rijen in de  MNA matrix.
 We hebben ook 2 bijkomende onbekenden, namelijk in dit geval de stromen <span class="math notranslate nohighlight">\(I_1\)</span> en <span class="math notranslate nohighlight">\(I_2\)</span> die lopen in de richting van de transformator.
 Dit wil zeggen dat de stroom <span class="math notranslate nohighlight">\(I_1\)</span> van knoop <span class="math notranslate nohighlight">\(i\)</span> wegloopt en naar knoop <span class="math notranslate nohighlight">\(j\)</span> loopt en dat de stroom <span class="math notranslate nohighlight">\(I_2\)</span> van knoop <span class="math notranslate nohighlight">\(k\)</span> wegloopt en naar knoop <span class="math notranslate nohighlight">\(l\)</span> loopt. Dit bepaalt dan ook de tekens van 1 in de kolommen van respectievelijk <span class="math notranslate nohighlight">\(I_1\)</span> en <span class="math notranslate nohighlight">\(I_2\)</span>.</p>
-<div class="amsmath math notranslate nohighlight" id="equation-902e42b3-fe9b-4717-98b0-964e69a6dfcf">
-<span class="eqno">(21)<a class="headerlink" href="#equation-902e42b3-fe9b-4717-98b0-964e69a6dfcf" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{Transformmatrix}
+<div class="amsmath math notranslate nohighlight" id="equation-de1b1379-0da3-4e4a-a34f-4eaacaeb2d6a">
+<span class="eqno">(21)<a class="headerlink" href="#equation-de1b1379-0da3-4e4a-a34f-4eaacaeb2d6a" title="Permalink to this equation">#</a></span>\[\begin{equation}\label{Transformmatrix}
 \begin{bmatrix}\vdots &amp; &amp; &amp;  &amp; &amp; \vdots &amp; &amp; &amp; \vdots \\
 \dots &amp; &amp; &amp;  &amp; &amp; \dots &amp; 1 &amp; &amp; \dots \\
 \dots &amp; &amp; &amp;  &amp; &amp; \dots &amp; -1 &amp; &amp; \dots \\
